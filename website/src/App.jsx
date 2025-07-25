@@ -5,22 +5,17 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 // Pages
 import Home from './pages/Home';
 import About from './pages/About';
-import Services from './pages/Services';
+import Committee from './pages/Committees';
 import Contact from './pages/Contact';
-import Register from './pages/Register';
-import Login from './pages/Login';
-import Profile from './pages/Profile';
 import Schedules from './pages/Schedules';
 import MainLayout from './layouts/MainLayout';
+import Speakers from './pages/Speakers';
+import CallForPaper from './pages/CallForPaper';
+import Registration from './pages/Registration';
+import FAQ from './pages/FAQ';
 
-// ✅ Protected Route Component
-const ProtectedRoute = ({ children }) => {
-  const token = localStorage.getItem('token');
-  if (!token) {
-    return <Navigate to="/login" replace />;
-  }
-  return children;
-};
+
+
 
 function App() {
   return (
@@ -31,20 +26,14 @@ function App() {
             <Route path="/" element={<MainLayout />}>
               <Route index element={<Home />} />
               <Route path="home" element={<Home />} />
+              <Route path="faq" element={<FAQ />} />
               <Route path="about" element={<About />} />
-              <Route path="services" element={<Services />} />
+              <Route path="callforpaper" element={<CallForPaper />} />
+              <Route path="committees" element={<Committee />} />
               <Route path="contact" element={<Contact />} />
-              <Route path="register" element={<Register />} />
-              <Route path="login" element={<Login />} />
+              <Route path="register" element={<Registration />} />
               <Route path="schedule" element={<Schedules />} />
-              <Route
-                path="profile"
-                element={
-                  <ProtectedRoute>
-                    <Profile />
-                  </ProtectedRoute>
-                }
-              />
+              <Route path="speakers" element={<Speakers />} /> 
             </Route>
           </Routes>
         </main>

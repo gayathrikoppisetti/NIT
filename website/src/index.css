@@ -1,5 +1,6 @@
 @import "bootstrap/dist/css/bootstrap.min.css";
 @import "./styles/custom.css";
+@import "slick-carousel/slick/slick.css";
 
 body {
   margin: 0;

@@ -1,31 +1,28 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
-const LinkSchema = new mongoose.Schema({
-  text: { type: String, required: true, trim: true },
-  path: { type: String, required: true, trim: true },
-  order: { type: Number, default: 0 },
-  visible: { type: Boolean, default: true }
-});
+const footerSchema = new mongoose.Schema(
+  {
+    logo: {
+      url: { type: String, default: "" },        
+      publicId: { type: String, default: "" },   
+      textPrimary: { type: String, default: "" }, 
+      textSecondary: { type: String, default: "" } 
+    },
 
-const SectionSchema = new mongoose.Schema({
-  title: { type: String, required: true, trim: true },
-  order: { type: Number, default: 0 },
-  visible: { type: Boolean, default: true },
-  links: [LinkSchema]
-});
+    description: { type: String, default: "" },
 
-const FooterSchema = new mongoose.Schema({
-  companyInfo: {
-    logoText: { type: String, required: true, trim: true },
-    description: { type: String, required: true, trim: true }
+    socialLinks: {
+      facebook: { type: String, default: "" },
+      twitter: { type: String, default: "" },
+      linkedin: { type: String, default: "" },
+      instagram: { type: String, default: "" },
+    },
+
+    
+    contactEmail: { type: String, default: "" },
+    copyright: { type: String, default: "" }
   },
-  socialLinks: {
-    facebook: { type: String, trim: true, default: '' },
-    twitter: { type: String, trim: true, default: '' },
-    linkedin: { type: String, trim: true, default: '' },
-    instagram: { type: String, trim: true, default: '' }
-  },
-  sections: [SectionSchema]
-}, { timestamps: true });
+  { timestamps: true } 
+);
 
-module.exports = mongoose.model('Footer', FooterSchema);
+module.exports = mongoose.model("Footer", footerSchema);

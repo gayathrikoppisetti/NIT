@@ -6,6 +6,7 @@ import Navbar from "./Navbar";
 
 const Header = () => {
   const [brand, setBrand] = useState(null);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     const fetchBrandData = async () => {
@@ -13,7 +14,7 @@ const Header = () => {
         const res = await api.get("/header-brand");
         setBrand(res.data);
       } catch (err) {
-        console.error("❌ Failed to fetch header brand:", err);
+        console.error("Failed to fetch header brand:", err);
       }
     };
     fetchBrandData();
@@ -24,18 +25,24 @@ const Header = () => {
   return (
     <header className="bg-white shadow-sm sticky-top">
       <Container fluid className="px-4">
-        <BootstrapNavbar expand="lg" className="py-3 w-100">
-          {/* ✅ LEFT: Brand title */}
+        <BootstrapNavbar
+          expand="lg"
+          className="py-3 w-100"
+          expanded={expanded}
+          onToggle={() => setExpanded(!expanded)}
+        >
+          {/* Brand */}
           <BootstrapNavbar.Brand
             as={Link}
             to="/"
             className="fw-bold fs-4 text-primary"
+            onClick={() => setExpanded(false)}
           >
             <span className="text-dark">{brand.titlePrimary}</span>{" "}
             <span className="text-primary">{brand.titleSecondary}</span>
           </BootstrapNavbar.Brand>
 
-          {/* ✅ ICONS on MOBILE (show before toggle) */}
+          {/* Mobile Icons + Toggle */}
           <div className="d-flex d-lg-none align-items-center gap-2 ms-auto">
             {brand.icons
               ?.sort((a, b) => a.order - b.order)
@@ -57,20 +64,20 @@ const Header = () => {
                   />
                 </a>
               ))}
-
-            {/* ✅ Toggle right after icons */}
             <BootstrapNavbar.Toggle
               aria-controls="basic-navbar-nav"
               className="border-0"
             />
           </div>
 
-          {/* ✅ NAV MENU collapsible */}
+          {/* Navbar links */}
           <BootstrapNavbar.Collapse id="basic-navbar-nav">
-            <Navbar />
+            <Navbar
+              onNavClick={() => setExpanded(false)} // ✅ close menu after any click
+            />
           </BootstrapNavbar.Collapse>
 
-          {/* ✅ ICONS on DESKTOP (far right) */}
+          {/* Desktop icons */}
           <div className="ms-auto d-none d-lg-flex align-items-center gap-3">
             {brand.icons
               ?.sort((a, b) => a.order - b.order)

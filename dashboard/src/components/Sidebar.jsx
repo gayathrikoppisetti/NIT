@@ -19,7 +19,6 @@ const Sidebar = () => {
 
   return (
     <>
-      {/* Hamburger button */}
       <button
         onClick={toggleSidebar}
         className="hamburger-btn"
@@ -56,6 +55,53 @@ const Sidebar = () => {
           </NavLink>
 
           <NavLink
+            to="/footer"
+            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
+            onClick={closeSidebar}
+          >
+            <FaSitemap />
+            <span>footer Manager</span>
+          </NavLink>
+
+          <NavLink
+            to="/dates"
+            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
+            onClick={closeSidebar}
+          >
+            <FaFileAlt />
+            <span>Important Dates Manager</span>
+          </NavLink>
+
+          <NavLink
+            to="/faq-editor"
+            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
+            onClick={closeSidebar}
+          >
+            <FaFileAlt />
+            <span>FAQ Editor</span>
+          </NavLink>
+
+          
+
+          <NavLink
+            to="/hero"
+            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
+            onClick={closeSidebar}
+          >
+            <FaFileAlt />
+            <span>Hero Section Manager</span>
+          </NavLink>
+
+          <NavLink
+            to="/speakers"
+            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
+            onClick={closeSidebar}
+          >
+            <FaFileAlt />
+            <span>Speakers Manager</span>
+          </NavLink>
+
+          <NavLink
             to="/extra"
             className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
             onClick={closeSidebar}
@@ -65,13 +111,41 @@ const Sidebar = () => {
           </NavLink>
 
           <NavLink
-            to="/footer"
+            to="/about-content"
             className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
             onClick={closeSidebar}
           >
             <FaFileAlt />
-            <span>Footer Manager</span>
+            <span>About Page Content Manager</span>
           </NavLink>
+
+          <NavLink
+            to="/paper-content"
+            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
+            onClick={closeSidebar}
+          >
+            <FaFileAlt />
+            <span>CallForPaper Page Manager</span>
+          </NavLink>
+
+          <NavLink
+            to="/committee"
+            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
+            onClick={closeSidebar}
+          >
+            <FaTools />
+            <span>Committe Manager</span>
+          </NavLink>
+
+          <NavLink
+            to="/register"
+            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
+            onClick={closeSidebar}
+          >
+            <FaTools />
+            <span>Registration Manager</span>
+          </NavLink>
+
 
           <NavLink
             to="/settings"
