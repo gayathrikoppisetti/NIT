@@ -1,22 +1,23 @@
 const jwt = require('jsonwebtoken');
+const User = require('../models/User');
 
-const auth = (req, res, next) => {
-  // Get token from header
-  const token = req.header('x-auth-token');
+const JWT_SECRET = process.env.JWT_SECRET || 'your_secret_key';
 
-  // Check if no token
-  if (!token) {
-    return res.status(401).json({ message: 'No token, authorization denied' });
-  }
+exports.verifyToken = (req, res, next) => {
+  const token = req.headers.authorization?.split(' ')[1];
+  if (!token) return res.status(401).json({ message: 'No token' });
 
   try {
-    // Verify token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, JWT_SECRET);
     req.user = decoded.user;
     next();
   } catch (err) {
-    res.status(401).json({ message: 'Token is not valid' });
+    res.status(401).json({ message: 'Invalid token' });
   }
 };
 
-module.exports = auth; 
+exports.requireRole = (role) => async (req, res, next) => {
+  const user = await User.findById(req.user.id);
+  if (!user || user.role !== role) return res.status(403).json({ message: 'Forbidden' });
+  next();
+};

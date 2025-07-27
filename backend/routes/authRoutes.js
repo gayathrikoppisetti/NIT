@@ -1,123 +1,97 @@
+// backend/routes/authRoutes.js
 const express = require('express');
-const router = express.Router();
-const User = require('../models/User'); // Import the User model
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const auth = require('../middleware/auth');
 
-// @route POST /api/register
-// @desc Register a new user
+const User = require('../models/User');
+const { verifyToken, requireRole } = require('../middleware/auth');
+
+const router = express.Router();
+const JWT_SECRET = process.env.JWT_SECRET || 'dev_secret_change_me';
+const JWT_EXPIRES = '1h';
+
+/**
+ * POST /api/auth/register
+ * Body: { username, email, password, role? ('admin' | 'user') }
+ */
 router.post('/register', async (req, res) => {
-  const { username, email, password } = req.body;
-
   try {
-    // Check if user already exists
+    const { username, email, password, role = 'user' } = req.body;
+
     let user = await User.findOne({ email });
-    if (user) {
-      return res.status(400).json({ message: 'User with that email already exists.' });
-    }
+    if (user) return res.status(400).json({ message: 'Email already exists' });
 
     user = await User.findOne({ username });
-    if (user) {
-      return res.status(400).json({ message: 'User with that username already exists.' });
-    }
+    if (user) return res.status(400).json({ message: 'Username already exists' });
 
-    // Create new user
-    user = new User({
-      username,
-      email,
-      password, // Password will be hashed by the pre-save hook in the User model
+    user = new User({ username, email, password, role });
+    await user.save();
+
+    res.status(201).json({
+      message: 'User registered successfully',
+      user: { id: user._id, username: user.username, email: user.email, role: user.role },
     });
-
-    await user.save();
-
-    res.status(201).json({ message: 'User registered successfully', user: { id: user._id, username: user.username, email: user.email } });
   } catch (err) {
-    console.error('Registration error:', err.message);
-    res.status(500).json({ message: 'Registration failed. Please try again.' });
+    console.error('Registration error:', err);
+    res.status(500).json({ message: 'Server error' });
   }
 });
 
-// @route POST /api/login
-// @desc Authenticate user & get token
+/**
+ * POST /api/auth/login
+ * Body: { email, password }
+ * Returns: { token, user }
+ */
 router.post('/login', async (req, res) => {
-  const { email, password } = req.body;
-
   try {
-    // Check if user exists
+    const { email, password } = req.body;
+
     const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(400).json({ message: 'Invalid Credentials' });
-    }
+    if (!user) return res.status(400).json({ message: 'Invalid credentials' });
 
-    // Check password
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(400).json({ message: 'Invalid Credentials' });
-    }
+    const ok = await bcrypt.compare(password, user.password);
+    if (!ok) return res.status(400).json({ message: 'Invalid credentials' });
 
-    // Generate JWT
-    const payload = {
-      user: {
-        id: user.id,
-      },
-    };
+    const payload = { user: { id: user.id, role: user.role } };
+    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES });
 
-    jwt.sign(
-      payload,
-      process.env.JWT_SECRET,
-      { expiresIn: '1h' }, // Token expires in 1 hour
-      (err, token) => {
-        if (err) throw err;
-        res.json({ token });
-      }
-    );
+    res.json({
+      token,
+      user: { id: user._id, username: user.username, email: user.email, role: user.role },
+    });
   } catch (err) {
-    console.error('Login error:', err.message);
-    res.status(500).json({ message: 'Server Error' });
+    console.error('Login error:', err);
+    res.status(500).json({ message: 'Server error' });
   }
 });
 
-// @route GET /api/auth/me
-// @desc Get current user profile
-router.get('/auth/me', auth, async (req, res) => {
+/**
+ * GET /api/auth/me
+ * Header: Authorization: Bearer <token>
+ */
+router.get('/me', verifyToken, async (req, res) => {
   try {
-    const user = await User.findById(req.user.id).select('-password');
-    if (!user) {
-      return res.status(404).json({ message: 'User not found' });
-    }
-    res.json(user);
+    const me = await User.findById(req.user.id).select('-password');
+    if (!me) return res.status(404).json({ message: 'User not found' });
+    res.json(me);
   } catch (err) {
-    console.error('Profile fetch error:', err.message);
-    res.status(500).json({ message: 'Server Error' });
+    console.error('Me error:', err);
+    res.status(500).json({ message: 'Server error' });
   }
 });
 
-// @route PUT /api/auth/profile
-// @desc Update user profile
-router.put('/auth/profile', auth, async (req, res) => {
-  const { name, phone, organization, position } = req.body;
-
+/**
+ * (Example) GET /api/auth/admin/users
+ * Only admins can access
+ */
+router.get('/admin/users', verifyToken, requireRole('admin'), async (_req, res) => {
   try {
-    const user = await User.findById(req.user.id);
-    if (!user) {
-      return res.status(404).json({ message: 'User not found' });
-    }
-
-    // Update user fields
-    if (name) user.name = name;
-    if (phone) user.phone = phone;
-    if (organization) user.organization = organization;
-    if (position) user.position = position;
-
-    await user.save();
-    
-    const updatedUser = await User.findById(req.user.id).select('-password');
-    res.json(updatedUser);
+    const users = await User.find().select('-password');
+    res.json(users);
   } catch (err) {
-    console.error('Profile update error:', err.message);
-    res.status(500).json({ message: 'Server Error' });
+    console.error('Admin users error:', err);
+    res.status(500).json({ message: 'Server error' });
   }
 });
 
-module.exports = router; 
+module.exports = router;
