@@ -1,455 +1,150 @@
 import React, { useState, useEffect } from "react";
 import api from "../services/api";
 
+const emptyCommittee = { sectionTitle: "", sectionDescription: "", cardTitle: "", roles: [] };
+
 const CommitteeManager = () => {
   const [committees, setCommittees] = useState([]);
-  const [newCommittee, setNewCommittee] = useState({
-    sectionTitle: "",
-    sectionDescription: "",
-    cardTitle: "",
-    roles: [], // array of { memberRole, bullets[] }
-  });
-
-  const [alert, setAlert] = useState({ show: false, message: "", type: "success" });
-
+  const [form, setForm] = useState(emptyCommittee);
   const [editId, setEditId] = useState(null);
-  const [editCommittee, setEditCommittee] = useState(null);
+  const [alert, setAlert] = useState(null);
+  const [deleteId, setDeleteId] = useState(null);
 
-  const [deleteModal, setDeleteModal] = useState({ show: false, committeeId: null });
-
-  const showMsg = (msg, type = "success") => {
-    setAlert({ show: true, message: msg, type });
-    setTimeout(() => setAlert({ show: false, message: "", type: "" }), 3000);
-  };
-
-  // ✅ Fetch all committees
-  const fetchCommittees = async () => {
+  useEffect(() => { load(); }, []);
+  const load = async () => {
     try {
       const res = await api.get("/committee");
       setCommittees(res.data);
-    } catch (err) {
-      console.error(err);
-      showMsg("Failed to fetch committees", "danger");
-    }
+    } catch { notify("Failed to fetch committees", "danger"); }
   };
 
-  useEffect(() => {
-    fetchCommittees();
-  }, []);
-
-  // ✅ Sanitize roles & bullets (remove empty)
-  const sanitizeCommittee = (committee) => {
-    return {
-      ...committee,
-      roles: committee.roles
-        .map((role) => ({
-          ...role,
-          bullets: role.bullets.filter((b) => b.trim() !== ""), // remove empty bullets
-        }))
-        .filter(
-          (role) => role.memberRole.trim() !== "" || role.bullets.length > 0
-        ), // remove empty roles
-    };
+  const notify = (msg, type = "success") => {
+    setAlert({ msg, type });
+    setTimeout(() => setAlert(null), 2500);
   };
 
-  // ✅ Create new committee section
-  const createCommittee = async () => {
-    if (!newCommittee.cardTitle.trim()) {
-      return showMsg("Card title is required", "danger");
-    }
+  const sanitize = (c) => ({
+    ...c,
+    roles: c.roles
+      .map(r => ({ ...r, bullets: r.bullets.filter(b => b.trim()) }))
+      .filter(r => r.memberRole.trim() || r.bullets.length)
+  });
 
-    const cleanCommittee = sanitizeCommittee(newCommittee);
-
+  // ✅ Create / Update
+  const saveCommittee = async () => {
+    if (!form.cardTitle.trim()) return notify("Card title required", "danger");
+    const data = sanitize(form);
     try {
-      const res = await api.post("/committee", cleanCommittee);
-      setCommittees([...committees, res.data]);
-      setNewCommittee({
-        sectionTitle: "",
-        sectionDescription: "",
-        cardTitle: "",
-        roles: [],
-      });
-      showMsg("Committee card created");
-    } catch (err) {
-      console.error(err);
-      showMsg("Failed to create committee", "danger");
-    }
+      if (editId) {
+        const res = await api.put(`/committee/${editId}`, data);
+        setCommittees(committees.map(c => c._id === editId ? res.data : c));
+        setEditId(null);
+        notify("Committee updated");
+      } else {
+        const res = await api.post("/committee", data);
+        setCommittees([...committees, res.data]);
+        notify("Committee created");
+      }
+      setForm(emptyCommittee);
+    } catch { notify("Save failed", "danger"); }
   };
 
-  // ✅ Start editing committee
-  const startEdit = (committee) => {
-    setEditId(committee._id);
-    setEditCommittee(JSON.parse(JSON.stringify(committee))); // deep clone
-  };
-
-  // ✅ Cancel editing
-  const cancelEdit = () => {
-    setEditId(null);
-    setEditCommittee(null);
-  };
-
-  // ✅ Save edited committee
-  const saveEdit = async () => {
-    const cleanEdit = sanitizeCommittee(editCommittee);
-
-    if (!cleanEdit.cardTitle.trim()) {
-      return showMsg("Card title is required", "danger");
-    }
-
+  // ✅ Delete
+  const handleDelete = async () => {
     try {
-      const res = await api.put(`/committee/${editId}`, cleanEdit);
-      setCommittees((prev) =>
-        prev.map((c) => (c._id === editId ? res.data : c))
-      );
-      cancelEdit();
-      showMsg("Committee updated");
-    } catch (err) {
-      console.error(err);
-      showMsg("Failed to update committee", "danger");
-    }
+      await api.delete(`/committee/${deleteId}`);
+      setCommittees(committees.filter(c => c._id !== deleteId));
+      setDeleteId(null);
+      notify("Deleted");
+    } catch { notify("Delete failed", "danger"); }
   };
 
-  // ✅ Confirm delete modal
-  const confirmDelete = (committeeId) => {
-    setDeleteModal({ show: true, committeeId });
+  // ✅ Add role/member
+  const addRole = () => setForm({ ...form, roles: [...form.roles, { memberRole: "", bullets: [] }] });
+  const addMember = (rIdx) => {
+    const roles = [...form.roles];
+    roles[rIdx].bullets.push("");
+    setForm({ ...form, roles });
   };
 
-  // ✅ Handle confirmed delete
-  const handleDeleteConfirmed = async () => {
-    try {
-      await api.delete(`/committee/${deleteModal.committeeId}`);
-      setCommittees((prev) =>
-        prev.filter((c) => c._id !== deleteModal.committeeId)
-      );
-      setDeleteModal({ show: false, committeeId: null });
-      showMsg("Committee deleted");
-    } catch (err) {
-      console.error(err);
-      showMsg("Delete failed", "danger");
-    }
+  const updateRole = (rIdx, field, val) => {
+    const roles = [...form.roles];
+    roles[rIdx][field] = val;
+    setForm({ ...form, roles });
+  };
+  const updateBullet = (rIdx, bIdx, val) => {
+    const roles = [...form.roles];
+    roles[rIdx].bullets[bIdx] = val;
+    setForm({ ...form, roles });
   };
 
-  // ✅ Add new role inside committee
-  const addRole = (targetCommittee, isEdit = false) => {
-    const roleObj = { memberRole: "", bullets: [] };
-    if (isEdit) {
-      setEditCommittee({
-        ...editCommittee,
-        roles: [...editCommittee.roles, roleObj],
-      });
-    } else {
-      setNewCommittee({
-        ...newCommittee,
-        roles: [...newCommittee.roles, roleObj],
-      });
-    }
-  };
-
-  // ✅ Add bullet to a role
-  const addBullet = (roleIndex, isEdit = false) => {
-    if (isEdit) {
-      const updatedRoles = [...editCommittee.roles];
-      updatedRoles[roleIndex].bullets.push("");
-      setEditCommittee({ ...editCommittee, roles: updatedRoles });
-    } else {
-      const updatedRoles = [...newCommittee.roles];
-      updatedRoles[roleIndex].bullets.push("");
-      setNewCommittee({ ...newCommittee, roles: updatedRoles });
-    }
-  };
-
-  // ✅ Update role/bullet text
-  const updateRoleField = (roleIndex, field, value, isEdit = false) => {
-    if (isEdit) {
-      const updatedRoles = [...editCommittee.roles];
-      updatedRoles[roleIndex][field] = value;
-      setEditCommittee({ ...editCommittee, roles: updatedRoles });
-    } else {
-      const updatedRoles = [...newCommittee.roles];
-      updatedRoles[roleIndex][field] = value;
-      setNewCommittee({ ...newCommittee, roles: updatedRoles });
-    }
-  };
-
-  const updateBullet = (roleIndex, bulletIndex, value, isEdit = false) => {
-    if (isEdit) {
-      const updatedRoles = [...editCommittee.roles];
-      updatedRoles[roleIndex].bullets[bulletIndex] = value;
-      setEditCommittee({ ...editCommittee, roles: updatedRoles });
-    } else {
-      const updatedRoles = [...newCommittee.roles];
-      updatedRoles[roleIndex].bullets[bulletIndex] = value;
-      setNewCommittee({ ...newCommittee, roles: updatedRoles });
-    }
-  };
+  const startEdit = (c) => { setEditId(c._id); setForm(JSON.parse(JSON.stringify(c))); };
 
   return (
     <div className="container py-4">
       <h2>Manage Committees</h2>
+      {alert && <div className={`alert alert-${alert.type}`}>{alert.msg}</div>}
 
-      {alert.show && (
-        <div className={`alert alert-${alert.type}`}>{alert.message}</div>
-      )}
-
-      {/* CREATE NEW COMMITTEE */}
+      {/* Form (Create / Edit) */}
       <div className="card p-3 mb-4">
-        <h4>Create New Committee Card</h4>
-        <input
-          className="form-control mb-2"
-          placeholder="(Optional) Section Title"
-          value={newCommittee.sectionTitle}
-          onChange={(e) =>
-            setNewCommittee({ ...newCommittee, sectionTitle: e.target.value })
-          }
-        />
-        <input
-          className="form-control mb-2"
-          placeholder="(Optional) Section Description"
-          value={newCommittee.sectionDescription}
-          onChange={(e) =>
-            setNewCommittee({
-              ...newCommittee,
-              sectionDescription: e.target.value,
-            })
-          }
-        />
-        <input
-          className="form-control mb-2"
-          placeholder="Card Title (Required)"
-          value={newCommittee.cardTitle}
-          onChange={(e) =>
-            setNewCommittee({ ...newCommittee, cardTitle: e.target.value })
-          }
-        />
-
-        {/* Roles inside new committee */}
-        <h6>Roles</h6>
-        {newCommittee.roles.map((role, rIndex) => (
-          <div key={rIndex} className="border p-2 mb-2">
-            <input
-              className="form-control mb-1"
-              placeholder="Role Name (e.g. Publicity Chairs)"
-              value={role.memberRole}
-              onChange={(e) =>
-                updateRoleField(rIndex, "memberRole", e.target.value)
-              }
-            />
-            {role.bullets.map((bullet, bIndex) => (
-              <input
-                key={bIndex}
-                className="form-control mb-1"
-                placeholder="Member name"
-                value={bullet}
-                onChange={(e) =>
-                  updateBullet(rIndex, bIndex, e.target.value)
-                }
-              />
-            ))}
-            <button
-              className="btn btn-sm btn-outline-primary"
-              onClick={() => addBullet(rIndex)}
-            >
-              + Add Member
-            </button>
-          </div>
+        <h4>{editId ? "Edit Committee" : "New Committee"}</h4>
+        {["sectionTitle","sectionDescription","cardTitle"].map((f,i)=>(
+          <input key={i} className="form-control mb-2" placeholder={f==="cardTitle"?"Card Title (Required)":`Optional ${f}`} value={form[f]} onChange={e=>setForm({...form,[f]:e.target.value})}/>
         ))}
 
-        <button
-          className="btn btn-secondary mb-2"
-          onClick={() => addRole(newCommittee)}
-        >
-          + Add Role
-        </button>
+        {/* Roles */}
+        <h6>Roles</h6>
+        {form.roles.map((role, rIdx)=>(
+          <div key={rIdx} className="border p-2 mb-2">
+            <input className="form-control mb-1" placeholder="Role (e.g. Publicity Chairs)" value={role.memberRole} onChange={e=>updateRole(rIdx,"memberRole",e.target.value)}/>
+            {role.bullets.map((m,bIdx)=>(
+              <input key={bIdx} className="form-control mb-1" placeholder="Member name" value={m} onChange={e=>updateBullet(rIdx,bIdx,e.target.value)}/>
+            ))}
+            <button className="btn btn-sm btn-outline-primary" onClick={()=>addMember(rIdx)}>+ Add Member</button>
+          </div>
+        ))}
+        <button className="btn btn-secondary mb-2" onClick={addRole}>+ Add Role</button>
 
-        <button className="btn btn-primary" onClick={createCommittee}>
-          Save Committee
-        </button>
+        <div>
+          <button className="btn btn-primary me-2" onClick={saveCommittee}>{editId?"Save Changes":"Save Committee"}</button>
+          {editId && <button className="btn btn-secondary" onClick={()=>{setEditId(null);setForm(emptyCommittee)}}>Cancel</button>}
+        </div>
       </div>
 
-      {/* EXISTING COMMITTEES */}
+      {/* List */}
       <h4>Existing Committees</h4>
-      {committees.map((committee) => {
-        const isEditing = editId === committee._id;
-        const data = isEditing ? editCommittee : committee;
-
-        return (
-          <div key={committee._id} className="card p-3 mb-3">
-            {isEditing ? (
-              <>
-                <input
-                  className="form-control mb-2"
-                  placeholder="(Optional) Section Title"
-                  value={data.sectionTitle}
-                  onChange={(e) =>
-                    setEditCommittee({
-                      ...editCommittee,
-                      sectionTitle: e.target.value,
-                    })
-                  }
-                />
-                <input
-                  className="form-control mb-2"
-                  placeholder="(Optional) Section Description"
-                  value={data.sectionDescription}
-                  onChange={(e) =>
-                    setEditCommittee({
-                      ...editCommittee,
-                      sectionDescription: e.target.value,
-                    })
-                  }
-                />
-                <input
-                  className="form-control mb-2"
-                  placeholder="Card Title (Required)"
-                  value={data.cardTitle}
-                  onChange={(e) =>
-                    setEditCommittee({
-                      ...editCommittee,
-                      cardTitle: e.target.value,
-                    })
-                  }
-                />
-
-                {data.roles.map((role, rIndex) => (
-                  <div key={rIndex} className="border p-2 mb-2">
-                    <input
-                      className="form-control mb-1"
-                      value={role.memberRole}
-                      onChange={(e) =>
-                        updateRoleField(
-                          rIndex,
-                          "memberRole",
-                          e.target.value,
-                          true
-                        )
-                      }
-                    />
-                    {role.bullets.map((bullet, bIndex) => (
-                      <input
-                        key={bIndex}
-                        className="form-control mb-1"
-                        value={bullet}
-                        onChange={(e) =>
-                          updateBullet(rIndex, bIndex, e.target.value, true)
-                        }
-                      />
-                    ))}
-                    <button
-                      className="btn btn-sm btn-outline-primary"
-                      onClick={() => addBullet(rIndex, true)}
-                    >
-                      + Add Member
-                    </button>
-                  </div>
-                ))}
-
-                <button
-                  className="btn btn-secondary mb-2"
-                  onClick={() => addRole(data, true)}
-                >
-                  + Add Role
-                </button>
-
-                <div>
-                  <button className="btn btn-success me-2" onClick={saveEdit}>
-                    Save
-                  </button>
-                  <button className="btn btn-secondary" onClick={cancelEdit}>
-                    Cancel
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                {/* Show section title only if present */}
-                {committee.sectionTitle?.trim() && (
-                  <h5>{committee.sectionTitle}</h5>
-                )}
-                {committee.sectionDescription?.trim() && (
-                  <p>{committee.sectionDescription}</p>
-                )}
-                <strong>{committee.cardTitle}</strong>
-
-                {committee.roles.map((role, rIndex) => {
-                  const cleanBullets = role.bullets.filter(
-                    (b) => b.trim() !== ""
-                  );
-                  if (!role.memberRole.trim() && cleanBullets.length === 0)
-                    return null;
-
-                  return (
-                    <div key={rIndex} className="mt-2">
-                      {role.memberRole.trim() && (
-                        <strong>{role.memberRole}</strong>
-                      )}
-                      {cleanBullets.length > 0 && (
-                        <ul>
-                          {cleanBullets.map((m, i) => (
-                            <li key={i}>{m}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  );
-                })}
-
-                <div className="mt-2">
-                  <button
-                    className="btn btn-warning btn-sm me-2"
-                    onClick={() => startEdit(committee)}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    className="btn btn-danger btn-sm"
-                    onClick={() => confirmDelete(committee._id)}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </>
-            )}
+      {committees.map(c=>(
+        <div key={c._id} className="card p-3 mb-3">
+          {c.sectionTitle && <h5>{c.sectionTitle}</h5>}
+          {c.sectionDescription && <p>{c.sectionDescription}</p>}
+          <strong>{c.cardTitle}</strong>
+          {c.roles.map((r,i)=>(
+            (r.memberRole.trim()||r.bullets.length>0)&&(
+              <div key={i} className="mt-2">
+                {r.memberRole && <strong>{r.memberRole}</strong>}
+                {r.bullets.length>0 && <ul>{r.bullets.map((b,j)=><li key={j}>{b}</li>)}</ul>}
+              </div>
+            )
+          ))}
+          <div className="mt-2">
+            <button className="btn btn-warning btn-sm me-2" onClick={()=>startEdit(c)}>Edit</button>
+            <button className="btn btn-danger btn-sm" onClick={()=>setDeleteId(c._id)}>Delete</button>
           </div>
-        );
-      })}
+        </div>
+      ))}
 
-      {/* DELETE CONFIRM MODAL */}
-      {deleteModal.show && (
-        <div
-          className="modal fade show"
-          style={{ display: "block", background: "rgba(0,0,0,0.4)" }}
-        >
+      {committees.length===0 && <p className="text-muted">No committees yet.</p>}
+
+      {/* Delete Modal */}
+      {deleteId && (
+        <div className="modal fade show" style={{display:"block",background:"rgba(0,0,0,0.4)"}}>
           <div className="modal-dialog modal-dialog-centered">
             <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title text-danger">
-                  Confirm Committee Delete
-                </h5>
-                <button
-                  className="btn-close"
-                  onClick={() =>
-                    setDeleteModal({ show: false, committeeId: null })
-                  }
-                ></button>
-              </div>
-              <div className="modal-body">
-                Are you sure you want to delete this{" "}
-                <strong>committee card</strong>?
-                <br />
-                <span className="text-danger">This action cannot be undone!</span>
-              </div>
+              <div className="modal-header"><h5 className="text-danger">Confirm Delete</h5></div>
+              <div className="modal-body">Delete this committee? <br/><small className="text-danger">This cannot be undone.</small></div>
               <div className="modal-footer">
-                <button
-                  className="btn btn-secondary"
-                  onClick={() =>
-                    setDeleteModal({ show: false, committeeId: null })
-                  }
-                >
-                  Cancel
-                </button>
-                <button className="btn btn-danger" onClick={handleDeleteConfirmed}>
-                  Yes, Delete
-                </button>
+                <button className="btn btn-secondary" onClick={()=>setDeleteId(null)}>Cancel</button>
+                <button className="btn btn-danger" onClick={handleDelete}>Yes, Delete</button>
               </div>
             </div>
           </div>

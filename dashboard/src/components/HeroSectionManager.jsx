@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import api from "../services/api";
 
-const HeroSectionManager = () => {
+export default function HeroSectionManager() {
   const [hero, setHero] = useState(null);
   const [formData, setFormData] = useState({
     title: "",
@@ -12,110 +12,75 @@ const HeroSectionManager = () => {
     backgroundImage: null,
     heroImage: null,
   });
-
-  const [preview, setPreview] = useState({
-    backgroundImage: null,
-    heroImage: null,
-  });
-
-  const [alert, setAlert] = useState({ show: false, message: "", type: "success" });
+  const [preview, setPreview] = useState({ backgroundImage: null, heroImage: null });
+  const [alert, setAlert] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // ✅ Brochure PDF always served from /public
   const PDF_URL = "/brochure.pdf";
 
-  /** ✅ Show temporary alerts */
-  const showMsg = (msg, type = "success") => {
-    setAlert({ show: true, message: msg, type });
-    setTimeout(() => setAlert({ show: false, message: "", type: "" }), 3000);
+  const showMsg = (message, type = "success") => {
+    setAlert({ message, type });
+    setTimeout(() => setAlert(null), 3000);
   };
 
-  /** ✅ Fetch Hero Section Data */
   const fetchHero = async () => {
     try {
-      const res = await api.get("/hero");
-      const heroData = res.data;
-      setHero(heroData);
-
+      const { data } = await api.get("/hero");
+      setHero(data);
       setFormData({
-        title: heroData.title || "",
-        subtitle: heroData.subtitle || "",
-        primaryButtonText: heroData.primaryButton?.text || "",
-        primaryButtonLink: heroData.primaryButton?.link || "",
-        secondaryButtonText: heroData.secondaryButton?.text || "",
+        title: data.title || "",
+        subtitle: data.subtitle || "",
+        primaryButtonText: data.primaryButton?.text || "",
+        primaryButtonLink: data.primaryButton?.link || "",
+        secondaryButtonText: data.secondaryButton?.text || "",
         backgroundImage: null,
         heroImage: null,
       });
-
       setPreview({
-        backgroundImage: heroData.backgroundImageUrl || null,
-        heroImage: heroData.heroImageUrl || null,
+        backgroundImage: data.backgroundImageUrl || null,
+        heroImage: data.heroImageUrl || null,
       });
-    } catch (err) {
-      console.error(err);
-      showMsg("❌ Failed to fetch Hero Section", "danger");
+    } catch {
+      showMsg("Failed to fetch hero section", "danger");
     }
   };
 
-  useEffect(() => {
-    fetchHero();
-  }, []);
+  useEffect(() => { fetchHero(); }, []);
 
-  /** ✅ Handle Text Input */
-  const handleChange = (e) => {
+  const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
 
-  /** ✅ Handle Image File Selection */
   const handleFileChange = (e) => {
-    const { name, files } = e.target;
-    const file = files[0];
+    const file = e.target.files[0];
+    const name = e.target.name;
     setFormData({ ...formData, [name]: file });
-
-    if (file) {
-      const previewURL = URL.createObjectURL(file);
-      setPreview({ ...preview, [name]: previewURL });
-    }
+    if (file) setPreview({ ...preview, [name]: URL.createObjectURL(file) });
   };
 
-  /** ✅ Submit Updates (only text + images now) */
   const updateHero = async () => {
     setLoading(true);
     const data = new FormData();
-    data.append("title", formData.title);
-    data.append("subtitle", formData.subtitle);
-    data.append("primaryButtonText", formData.primaryButtonText);
-    data.append("primaryButtonLink", formData.primaryButtonLink);
-    data.append("secondaryButtonText", formData.secondaryButtonText);
-
-    if (formData.backgroundImage) data.append("backgroundImage", formData.backgroundImage);
-    if (formData.heroImage) data.append("heroImage", formData.heroImage);
-
+    Object.entries(formData).forEach(([k, v]) => v && data.append(k, v));
     try {
       const res = await api.put("/hero", data, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       setHero(res.data);
-      showMsg("✅ Hero Section updated successfully");
-      fetchHero(); // refresh with new data
-    } catch (err) {
-      console.error(err);
-      showMsg("❌ Failed to update Hero Section", "danger");
+      showMsg("Hero section updated");
+      fetchHero();
+    } catch {
+      showMsg("Update failed", "danger");
     } finally {
       setLoading(false);
     }
   };
 
-  /** ✅ View brochure directly (opens in browser) */
-  const handleViewPDF = () => {
-    window.open(PDF_URL, "_blank");
-  };
+  const handleViewPDF = () => window.open(PDF_URL, "_blank");
 
-  /** ✅ Download brochure with correct filename */
   const handleDownloadPDF = () => {
     const link = document.createElement("a");
     link.href = PDF_URL;
-    link.download = "conference-brochure.pdf"; // ✅ custom filename
+    link.download = "conference-brochure.pdf";
     link.click();
   };
 
@@ -123,29 +88,26 @@ const HeroSectionManager = () => {
 
   return (
     <div className="container py-4">
-      <h2 className="mb-4 text-center">⚙️ Manage Hero Section</h2>
+      <h2 className="mb-4 text-center">Manage Hero Section</h2>
 
-      {/* ✅ Alert */}
-      {alert.show && (
-        <div className={`alert alert-${alert.type} text-center`} role="alert">
+      {alert && (
+        <div className={`alert alert-${alert.type} text-center`}>
           {alert.message}
         </div>
       )}
 
-      {/* ✅ Hero Section Form */}
       <div className="card shadow p-4">
-        <h5 className="mb-3">📝 Hero Section Texts</h5>
+        <h5 className="mb-3">Hero Section Texts</h5>
 
-        <label className="form-label">Title</label>
+        <label>Title</label>
         <input
-          type="text"
           name="title"
           className="form-control mb-3"
           value={formData.title}
           onChange={handleChange}
         />
 
-        <label className="form-label">Subtitle</label>
+        <label>Subtitle</label>
         <textarea
           name="subtitle"
           className="form-control mb-3"
@@ -154,12 +116,10 @@ const HeroSectionManager = () => {
           onChange={handleChange}
         />
 
-        {/* ✅ Buttons */}
         <div className="row">
           <div className="col-md-6">
-            <label className="form-label">Primary Button Text</label>
+            <label>Primary Button Text</label>
             <input
-              type="text"
               name="primaryButtonText"
               className="form-control mb-3"
               value={formData.primaryButtonText}
@@ -167,9 +127,8 @@ const HeroSectionManager = () => {
             />
           </div>
           <div className="col-md-6">
-            <label className="form-label">Primary Button Link</label>
+            <label>Primary Button Link</label>
             <input
-              type="text"
               name="primaryButtonLink"
               className="form-control mb-3"
               value={formData.primaryButtonLink}
@@ -178,78 +137,58 @@ const HeroSectionManager = () => {
           </div>
         </div>
 
-        <label className="form-label">Secondary Button Text</label>
+        <label>Secondary Button Text</label>
         <input
-          type="text"
           name="secondaryButtonText"
           className="form-control mb-4"
           value={formData.secondaryButtonText}
           onChange={handleChange}
         />
 
-        {/* ✅ Image Uploads */}
-        <h5 className="mb-3 mt-4">🖼 Hero Images</h5>
+        {/* Images */}
+        <h5 className="mb-3 mt-4">Hero Images</h5>
         <div className="row">
-          {/* Background Image */}
-          <div className="col-md-6">
-            <label className="form-label">Background Image</label>
-            <input
-              type="file"
-              name="backgroundImage"
-              accept="image/*"
-              className="form-control mb-2"
-              onChange={handleFileChange}
-            />
-            {preview.backgroundImage && (
-              <img
-                src={preview.backgroundImage}
-                alt="Background Preview"
-                className="img-fluid rounded mt-2 shadow"
+          {[
+            { name: "backgroundImage", label: "Background Image" },
+            { name: "heroImage", label: "Hero Image" },
+          ].map((img) => (
+            <div className="col-md-6" key={img.name}>
+              <label>{img.label}</label>
+              <input
+                type="file"
+                name={img.name}
+                accept="image/*"
+                className="form-control mb-2"
+                onChange={handleFileChange}
               />
-            )}
-          </div>
-
-          {/* Hero Image */}
-          <div className="col-md-6">
-            <label className="form-label">Hero Image</label>
-            <input
-              type="file"
-              name="heroImage"
-              accept="image/*"
-              className="form-control mb-2"
-              onChange={handleFileChange}
-            />
-            {preview.heroImage && (
-              <img
-                src={preview.heroImage}
-                alt="Hero Preview"
-                className="img-fluid rounded mt-2 shadow"
-              />
-            )}
-          </div>
+              {preview[img.name] && (
+                <img
+                  src={preview[img.name]}
+                  alt={img.label}
+                  className="img-fluid rounded mt-2 shadow"
+                />
+              )}
+            </div>
+          ))}
         </div>
 
-        {/* ✅ Static PDF Section */}
-        <h5 className="mt-4 mb-2">📄 Brochure PDF (from public folder)</h5>
+        {/* Brochure PDF */}
+        <h5 className="mt-4 mb-2">Brochure PDF</h5>
         <div>
           <button
             onClick={handleViewPDF}
             className="btn btn-outline-primary btn-sm me-2"
           >
-            👀 View Online
+            View Online
           </button>
-          <button
-            onClick={handleDownloadPDF}
-            className="btn btn-success btn-sm"
-          >
-            📥 Download Brochure
+          <button onClick={handleDownloadPDF} className="btn btn-success btn-sm">
+            Download Brochure
           </button>
           <p className="text-muted small mt-2">
-            To update, replace <code>public/brochure.pdf</code> file.
+            To update, replace <code>public/brochure.pdf</code>.
           </p>
         </div>
 
-        {/* ✅ Save Button */}
         <div className="text-center">
           <button
             className="btn btn-primary mt-4 px-4"
@@ -262,6 +201,4 @@ const HeroSectionManager = () => {
       </div>
     </div>
   );
-};
-
-export default HeroSectionManager;
+}

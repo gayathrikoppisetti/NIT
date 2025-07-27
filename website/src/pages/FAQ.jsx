@@ -8,7 +8,6 @@ const FAQ = () => {
   const [openIndex, setOpenIndex] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // ✅ Fetch FAQs from backend
   const fetchFaqs = async () => {
     try {
       const res = await axios.get("/api/faqs");
@@ -77,7 +76,6 @@ const FAQ = () => {
                 }}
                 className="faq-card"
               >
-                {/* Question Header */}
                 <div
                   style={{
                     display: "flex",
@@ -90,8 +88,6 @@ const FAQ = () => {
                   {item.question}
                   {openIndex === index ? <FaChevronUp /> : <FaChevronDown />}
                 </div>
-
-                {/* Smooth Collapse Answer */}
                 <Collapse in={openIndex === index}>
                   <div>
                     <div
@@ -107,7 +103,6 @@ const FAQ = () => {
                       }}
                     >
                       {item.answer}{" "}
-                      {/* ✅ Show clickable link if available */}
                       {item.link && (
                         <>
                           {" "}

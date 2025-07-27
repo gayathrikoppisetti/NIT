@@ -5,9 +5,9 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: true,
-    port: 5174, // ✅ use default Vite port
+    port: 5174,
     proxy: {
-      '/api': 'http://localhost:5000', // ✅ forward API calls to backend
+      '/api': 'http://localhost:5000', 
     },
   },
 })

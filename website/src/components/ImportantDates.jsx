@@ -3,17 +3,15 @@ import { Container, Row, Col, Card } from "react-bootstrap";
 import { FaCalendarAlt } from "react-icons/fa";
 import axios from "axios";
 
-// ✅ Helper: Check if the event (single or range) is past
 const isPastEvent = (date, dateRange) => {
   const now = new Date();
   if (dateRange && dateRange.length > 0) {
-    const lastDate = new Date(dateRange[dateRange.length - 1]); // take last day
+    const lastDate = new Date(dateRange[dateRange.length - 1]);
     return lastDate < now;
   }
   return new Date(date) < now;
 };
 
-// ✅ Helper: Format date range nicely (e.g., "August 8 - 9, 2025")
 const formatRange = (range) => {
   if (!range || range.length !== 2) return "";
   const start = new Date(range[0]);
@@ -26,10 +24,9 @@ const formatRange = (range) => {
   )}, ${year}`;
 };
 
-// ✅ Helper: Get a comparable date (either single date or first date of range)
 const getComparableDate = (item) => {
   if (item.dateRange && item.dateRange.length > 0) {
-    return new Date(item.dateRange[0]); // sort by start date of range
+    return new Date(item.dateRange[0]);
   }
   return new Date(item.date);
 };
@@ -40,13 +37,10 @@ const ImportantDates = () => {
 
   const fetchImportantDates = async () => {
     try {
-      const res = await axios.get("/api/important-dates"); // backend route
-      
-      // ✅ Sort dates chronologically
+      const res = await axios.get("/api/important-dates");
       const sortedDates = (res.data || []).sort(
         (a, b) => getComparableDate(a) - getComparableDate(b)
       );
-
       setDates(sortedDates);
     } catch (err) {
       console.error("❌ Failed to fetch important dates", err);
@@ -73,7 +67,6 @@ const ImportantDates = () => {
     <section style={{ background: "#f8f9fa", padding: "50px 0" }}>
       <Container>
         <h2 className="text-center mb-5 fw-bold">Important Dates</h2>
-
         <Row className="g-4">
           {dates.length === 0 ? (
             <p className="text-center">No important dates available.</p>
@@ -99,8 +92,6 @@ const ImportantDates = () => {
                         color={past ? "#999" : "#0B3D91"}
                         className="mb-3"
                       />
-
-                      {/* Date */}
                       <h4
                         className="fw-bold mb-2"
                         style={{
@@ -110,8 +101,6 @@ const ImportantDates = () => {
                       >
                         {displayDate}
                       </h4>
-
-                      {/* Title */}
                       <p
                         className="mb-0"
                         style={{

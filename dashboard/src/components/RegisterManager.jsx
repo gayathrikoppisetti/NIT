@@ -1,13 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  Container,
-  Row,
-  Col,
-  Form,
-  Button,
-  Card,
-  Modal,
-} from "react-bootstrap";
+import { Container, Row, Col, Form, Button, Card, Modal } from "react-bootstrap";
 import axios from "axios";
 
 const RegisterManager = () => {
@@ -39,63 +31,47 @@ const RegisterManager = () => {
   const [showModal, setShowModal] = useState(false);
   const [data, setData] = useState(defaultData);
 
-  // ✅ Merge API response safely with defaults
-  const mergeData = (apiData) => {
-    const merged = { ...defaultData, ...apiData };
-
-    // merge nested payment
-    merged.payment = {
+  const mergeData = (apiData) => ({
+    ...defaultData,
+    ...apiData,
+    payment: {
       ...defaultData.payment,
       ...(apiData?.payment || {}),
       foreignAuthors: {
         ...defaultData.payment.foreignAuthors,
         ...(apiData?.payment?.foreignAuthors || {}),
       },
-    };
+    },
+  });
 
-    return merged;
-  };
-
-  // ✅ Fetch existing data
   useEffect(() => {
     axios
       .get("/api/registration")
       .then((res) => {
-        const merged = mergeData(res.data || {});
-        setData(merged);
+        setData(mergeData(res.data || {}));
         setLoading(false);
       })
-      .catch((err) => {
-        console.error("❌ Failed to load registration data", err);
-        setLoading(false);
-      });
+      .catch(() => setLoading(false));
   }, []);
 
-  // ✅ Handle text inputs
   const handleChange = (path, value) => {
     setData((prev) => {
-      const newData = { ...prev };
+      const updated = { ...prev };
       const keys = path.split(".");
-      let temp = newData;
-      while (keys.length > 1) {
-        const k = keys.shift();
-        temp[k] = temp[k] || {};
-        temp = temp[k];
-      }
+      let temp = updated;
+      while (keys.length > 1) temp = temp[keys.shift()];
       temp[keys[0]] = value;
-      return newData;
+      return updated;
     });
   };
 
-  // ✅ Save data
   const saveChanges = async () => {
     setSaving(true);
     try {
       const res = await axios.put("/api/registration", data);
-      setData(mergeData(res.data.data)); // ensure merged structure
-      setShowModal(true); // ✅ Show success modal
-    } catch (err) {
-      console.error("❌ Failed to update", err);
+      setData(mergeData(res.data.data));
+      setShowModal(true);
+    } catch {
       alert("Failed to update registration data!");
     }
     setSaving(false);
@@ -106,9 +82,8 @@ const RegisterManager = () => {
   return (
     <>
       <Container className="py-4">
-        <h2 className="mb-4">🛠 Admin: Edit Registration Data</h2>
+        <h2 className="mb-4">Admin: Edit Registration Data</h2>
         <Card className="p-4 shadow-sm">
-          {/* ✅ Important Note */}
           <Form.Group className="mb-3">
             <Form.Label>Important Note</Form.Label>
             <Form.Control
@@ -119,17 +94,14 @@ const RegisterManager = () => {
             />
           </Form.Group>
 
-          {/* ✅ Google Form Link */}
           <Form.Group className="mb-3">
             <Form.Label>Google Form Link</Form.Label>
             <Form.Control
-              type="text"
               value={data.googleFormLink || ""}
               onChange={(e) => handleChange("googleFormLink", e.target.value)}
             />
           </Form.Group>
 
-          {/* ✅ Google Form Note */}
           <Form.Group className="mb-3">
             <Form.Label>Google Form Note</Form.Label>
             <Form.Control
@@ -140,51 +112,39 @@ const RegisterManager = () => {
             />
           </Form.Group>
 
-          {/* ✅ Guidelines */}
           <Form.Group className="mb-3">
             <Form.Label>Guidelines (one per line)</Form.Label>
             <Form.Control
               as="textarea"
               rows={3}
               value={data.guidelines?.join("\n") || ""}
-              onChange={(e) =>
-                handleChange("guidelines", e.target.value.split("\n"))
-              }
+              onChange={(e) => handleChange("guidelines", e.target.value.split("\n"))}
             />
           </Form.Group>
 
-          {/* ✅ Steps */}
           <Form.Group className="mb-3">
             <Form.Label>Steps to Register (one per line)</Form.Label>
             <Form.Control
               as="textarea"
               rows={3}
               value={data.steps?.join("\n") || ""}
-              onChange={(e) =>
-                handleChange("steps", e.target.value.split("\n"))
-              }
+              onChange={(e) => handleChange("steps", e.target.value.split("\n"))}
             />
           </Form.Group>
 
-          {/* ✅ Payment - Indian Authors Link */}
           <Form.Group className="mb-3">
             <Form.Label>Indian Authors Payment Link</Form.Label>
             <Form.Control
-              type="text"
               value={data.payment?.indianAuthorsLink || ""}
-              onChange={(e) =>
-                handleChange("payment.indianAuthorsLink", e.target.value)
-              }
+              onChange={(e) => handleChange("payment.indianAuthorsLink", e.target.value)}
             />
           </Form.Group>
 
-          {/* ✅ Payment - Foreign Authors */}
           <h5 className="mt-4">Foreign Authors Payment Info</h5>
           {Object.keys(data.payment.foreignAuthors).map((field) => (
-            <Form.Group className="mb-2" key={field}>
+            <Form.Group key={field} className="mb-2">
               <Form.Label>{field}</Form.Label>
               <Form.Control
-                type="text"
                 value={data.payment.foreignAuthors[field] || ""}
                 onChange={(e) =>
                   handleChange(`payment.foreignAuthors.${field}`, e.target.value)
@@ -193,31 +153,28 @@ const RegisterManager = () => {
             </Form.Group>
           ))}
 
-          {/* ✅ Fees Table */}
           <h5 className="mt-4">Registration Fees</h5>
           {data.fees?.map((feeItem, idx) => (
             <Row key={idx} className="mb-2">
               <Col md={6}>
                 <Form.Control
-                  type="text"
                   placeholder="Category"
                   value={feeItem.category || ""}
                   onChange={(e) => {
-                    const newFees = [...data.fees];
-                    newFees[idx].category = e.target.value;
-                    setData({ ...data, fees: newFees });
+                    const updated = [...data.fees];
+                    updated[idx].category = e.target.value;
+                    setData({ ...data, fees: updated });
                   }}
                 />
               </Col>
               <Col md={4}>
                 <Form.Control
-                  type="text"
                   placeholder="Fee"
                   value={feeItem.fee || ""}
                   onChange={(e) => {
-                    const newFees = [...data.fees];
-                    newFees[idx].fee = e.target.value;
-                    setData({ ...data, fees: newFees });
+                    const updated = [...data.fees];
+                    updated[idx].fee = e.target.value;
+                    setData({ ...data, fees: updated });
                   }}
                 />
               </Col>
@@ -235,26 +192,22 @@ const RegisterManager = () => {
               })
             }
           >
-            ➕ Add Fee Row
+            Add Fee Row
           </Button>
 
-          {/* ✅ Save Changes */}
           <div className="mt-4 text-end">
             <Button variant="primary" onClick={saveChanges} disabled={saving}>
-              {saving ? "Saving..." : "💾 Save Changes"}
+              {saving ? "Saving..." : "Save Changes"}
             </Button>
           </div>
         </Card>
       </Container>
 
-      {/* ✅ Success Modal */}
       <Modal show={showModal} onHide={() => setShowModal(false)} centered>
         <Modal.Header closeButton>
-          <Modal.Title>✅ Registration Updated</Modal.Title>
+          <Modal.Title>Registration Updated</Modal.Title>
         </Modal.Header>
-        <Modal.Body>
-          The registration data has been successfully updated.
-        </Modal.Body>
+        <Modal.Body>Registration data updated successfully.</Modal.Body>
         <Modal.Footer>
           <Button variant="success" onClick={() => setShowModal(false)}>
             OK

@@ -1,11 +1,10 @@
 import React from "react";
 import { Container, Row, Col } from "react-bootstrap";
-import SpeakersList from "../components/SpeakersList"; // ✅ import the new component
+import SpeakersList from "../components/SpeakersList";
 
 const SpeakersPage = () => {
   return (
     <div>
-      {/* Hero Section */}
       <section className="hero-section text-center">
         <Container>
           <Row className="justify-content-center">

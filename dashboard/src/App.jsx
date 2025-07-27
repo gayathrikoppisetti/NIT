@@ -7,7 +7,7 @@ import HeaderNavPage from './pages/HeaderNavPage';
 import FooterManager from './components/FooterManager';
 import Dashboard from './components/Dashboard';
 import ExtraPage from './pages/ExtraPage';
-import './styles/dashboard.css';
+import './styles/Common.module.css';
 import Speakers from './pages/SpeakersPage';
 import HeroSectionManager from './components/HeroSectionManager';
 import AboutManager from './components/AboutManager';
@@ -35,8 +35,8 @@ function App() {
               <Route path="/faq-editor" element={<FaqEditor />} />
               <Route path="/header-nav" element={<HeaderNavPage />} />
               <Route path="/hero" element={<HeroSectionManager />} />
-               <Route path="/register" element={<RegistrerManager/>} />
-               <Route path="/footer" element={<FooterManager/>} />
+              <Route path="/register" element={<RegistrerManager/>} />
+              <Route path="/footer" element={<FooterManager/>} />
               <Route path="/speakers" element={<Speakers />} />
               <Route path="/extra" element={<ExtraPage />} />
               <Route path="/dates" element={<ImportantDates />} />

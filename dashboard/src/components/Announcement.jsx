@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Box,
   TextField,
@@ -9,175 +9,109 @@ import {
   IconButton,
   Snackbar,
   Alert,
-  CircularProgress
+  CircularProgress,
 } from "@mui/material";
-import {
-  Delete as DeleteIcon,
-  Add as AddIcon,
-  Edit as EditIcon,
-  Save as SaveIcon,
-  Close as CloseIcon
-} from "@mui/icons-material";
+import { Delete, Add, Edit, Save, Close } from "@mui/icons-material";
 import api from "../services/api";
 
 const Announcements = () => {
   const [announcements, setAnnouncements] = useState([]);
-  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const [notification, setNotification] = useState({ open: false, message: "", severity: "success" });
+
+  const [newMessage, setNewMessage] = useState("");
   const [editId, setEditId] = useState(null);
   const [editMessage, setEditMessage] = useState("");
 
-  const showNotification = useCallback((message, severity = "success") => {
-    setNotification({ open: true, message, severity });
-  }, []);
+  const [notify, setNotify] = useState({ open: false, text: "", type: "success" });
 
-  const fetchAnnouncements = useCallback(async () => {
+  const show = (text, type = "success") => setNotify({ open: true, text, type });
+
+  const loadData = async () => {
+    setLoading(true);
     try {
-      setLoading(true);
       const res = await api.get("/announcements");
       setAnnouncements(res.data);
-    } catch (err) {
-      console.error("Failed to fetch announcements", err);
-      showNotification("Failed to fetch announcements", "error");
-    } finally {
-      setLoading(false);
+    } catch {
+      show("Failed to fetch", "error");
     }
-  }, [showNotification]);
+    setLoading(false);
+  };
 
-  useEffect(() => {
-    fetchAnnouncements();
-  }, [fetchAnnouncements]);
+  useEffect(() => { loadData(); }, []);
 
-  const handleAdd = async () => {
-    if (!message.trim()) {
-      showNotification("Message cannot be empty", "error");
-      return;
-    }
-
+  const addAnnouncement = async () => {
+    if (!newMessage.trim()) return show("Message cannot be empty", "error");
     try {
-      const res = await api.post("/announcements", { message });
+      const res = await api.post("/announcements", { message: newMessage });
       setAnnouncements([res.data, ...announcements]);
-      setMessage("");
-      showNotification("Announcement added");
-    } catch (err) {
-      console.error("Add failed", err);
-      showNotification("Failed to add announcement", "error");
+      setNewMessage("");
+      show("Added");
+    } catch {
+      show("Add failed", "error");
     }
   };
 
-  const handleDelete = async (id) => {
+  const deleteAnnouncement = async (id) => {
     try {
       await api.delete(`/announcements/${id}`);
       setAnnouncements(announcements.filter((a) => a._id !== id));
-      showNotification("Deleted successfully");
-    } catch (err) {
-      console.error("Delete failed", err);
-      showNotification("Failed to delete", "error");
+      show("Deleted");
+    } catch {
+      show("Delete failed", "error");
     }
   };
 
-  const startEditing = (item) => {
-    setEditId(item._id);
-    setEditMessage(item.message);
-  };
-
-  const cancelEditing = () => {
-    setEditId(null);
-    setEditMessage("");
-  };
-
-  const saveEdit = async (id) => {
-    if (!editMessage.trim()) {
-      showNotification("Edited message cannot be empty", "error");
-      return;
-    }
-
+  const saveEdit = async () => {
+    if (!editMessage.trim()) return show("Message cannot be empty", "error");
     try {
-      const res = await api.patch(`/announcements/${id}`, { message: editMessage });
-      setAnnouncements(
-        announcements.map((a) => (a._id === id ? res.data : a))
-      );
-      showNotification("Updated successfully");
-      cancelEditing();
-    } catch (err) {
-      console.error("Edit failed", err);
-      showNotification("Failed to update announcement", "error");
+      const res = await api.patch(`/announcements/${editId}`, { message: editMessage });
+      setAnnouncements(announcements.map((a) => (a._id === editId ? res.data : a)));
+      setEditId(null);
+      setEditMessage("");
+      show("Updated");
+    } catch {
+      show("Update failed", "error");
     }
   };
 
   return (
-    <Box p={4}>
-      <Typography variant="h4" mb={3}>Manage Announcements</Typography>
+    <Box p={3}>
+      <Typography variant="h5" mb={2}>Manage Announcements</Typography>
 
-      <Stack direction="row" spacing={2} mb={3}>
-        <TextField
-          label="New Announcement"
-          fullWidth
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-        />
-        <Button
-          variant="contained"
-          color="primary"
-          startIcon={<AddIcon />}
-          onClick={handleAdd}
-        >
-          Add
-        </Button>
+      {/* Add New */}
+      <Stack direction="row" spacing={1} mb={2}>
+        <TextField fullWidth label="New Announcement" value={newMessage} onChange={e => setNewMessage(e.target.value)} />
+        <Button variant="contained" startIcon={<Add />} onClick={addAnnouncement}>Add</Button>
       </Stack>
 
-      {loading ? (
-        <CircularProgress />
-      ) : (
+      {loading ? <CircularProgress /> : (
         <Stack spacing={2}>
-          {announcements.map((item) => (
-            <Paper key={item._id} sx={{ p: 2, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              {editId === item._id ? (
+          {announcements.length ? announcements.map((a) => (
+            <Paper key={a._id} sx={{ p: 2, display: "flex", justifyContent: "space-between" }}>
+              {editId === a._id ? (
                 <>
-                  <TextField
-                    fullWidth
-                    value={editMessage}
-                    onChange={(e) => setEditMessage(e.target.value)}
-                    size="small"
-                    variant="outlined"
-                  />
-                  <Stack direction="row" spacing={1} ml={2}>
-                    <IconButton color="success" onClick={() => saveEdit(item._id)}>
-                      <SaveIcon />
-                    </IconButton>
-                    <IconButton color="warning" onClick={cancelEditing}>
-                      <CloseIcon />
-                    </IconButton>
+                  <TextField fullWidth size="small" value={editMessage} onChange={e => setEditMessage(e.target.value)} />
+                  <Stack direction="row">
+                    <IconButton color="success" onClick={saveEdit}><Save /></IconButton>
+                    <IconButton color="warning" onClick={() => setEditId(null)}><Close /></IconButton>
                   </Stack>
                 </>
               ) : (
                 <>
-                  <Typography>{item.message}</Typography>
-                  <Stack direction="row" spacing={1}>
-                    <IconButton color="primary" onClick={() => startEditing(item)}>
-                      <EditIcon />
-                    </IconButton>
-                    <IconButton color="error" onClick={() => handleDelete(item._id)}>
-                      <DeleteIcon />
-                    </IconButton>
+                  <Typography>{a.message}</Typography>
+                  <Stack direction="row">
+                    <IconButton onClick={() => { setEditId(a._id); setEditMessage(a.message); }}><Edit /></IconButton>
+                    <IconButton color="error" onClick={() => deleteAnnouncement(a._id)}><Delete /></IconButton>
                   </Stack>
                 </>
               )}
             </Paper>
-          ))}
-          {announcements.length === 0 && <Typography>No announcements found.</Typography>}
+          )) : <Typography>No announcements yet.</Typography>}
         </Stack>
       )}
 
-      <Snackbar
-        open={notification.open}
-        autoHideDuration={3000}
-        onClose={() => setNotification({ ...notification, open: false })}
-      >
-        <Alert severity={notification.severity}>
-          {notification.message}
-        </Alert>
+      <Snackbar open={notify.open} autoHideDuration={3000} onClose={() => setNotify({ ...notify, open: false })}>
+        <Alert severity={notify.type}>{notify.text}</Alert>
       </Snackbar>
     </Box>
   );

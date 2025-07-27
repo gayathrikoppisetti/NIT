@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Container, Row, Col, Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import api from "../services/api"; // Your axios instance
+import api from "../services/api";
 
 const HeroSection = () => {
   const [hero, setHero] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Brochure PDF is always static
   const BROCHURE_PDF_URL = "/brochure.pdf";
 
   useEffect(() => {
@@ -16,7 +15,7 @@ const HeroSection = () => {
         const res = await api.get("/hero");
         setHero(res.data);
       } catch (err) {
-        console.error("❌ Failed to load hero section:", err);
+        console.error("Failed to load hero section:", err);
       } finally {
         setLoading(false);
       }
@@ -35,17 +34,16 @@ const HeroSection = () => {
   if (!hero) {
     return (
       <section className="hero-section text-center py-5">
-        <h2>❌ Failed to load Hero Section</h2>
+        <h2>Failed to load Hero Section</h2>
       </section>
     );
   }
 
-  // ✅ Dynamic values
   const backgroundImage = hero.backgroundImageUrl
     ? `url('${hero.backgroundImageUrl}'), linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%)`
     : "linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%)";
 
-  const heroImage = hero.heroImageUrl || "/fallback-hero.png"; // fallback image
+  const heroImage = hero.heroImageUrl || "/fallback-hero.png";
 
   return (
     <section
@@ -59,7 +57,6 @@ const HeroSection = () => {
     >
       <Container>
         <Row className="align-items-center">
-          {/* ✅ Left Side Content */}
           <Col lg={6} className="hero-content">
             <h1 className="hero-title mb-3">{hero.title}</h1>
             <div className="hero-subtitle mb-4">
@@ -72,21 +69,19 @@ const HeroSection = () => {
             </div>
 
             <div className="hero-buttons">
-             {/* ✅ Primary Button (opens in new tab) */}
-{hero.primaryButton?.text && (
-  <Button
-    as="a"
-    href={hero.primaryButton.link || "#"}
-    className="hero-btn"
-    size="lg"
-    target="_blank"
-    rel="noopener noreferrer"
-  >
-    {hero.primaryButton.text.toUpperCase()}
-  </Button>
-)}
+              {hero.primaryButton?.text && (
+                <Button
+                  as="a"
+                  href={hero.primaryButton.link || "#"}
+                  className="hero-btn"
+                  size="lg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {hero.primaryButton.text.toUpperCase()}
+                </Button>
+              )}
 
-              {/* ✅ Secondary Button (Brochure PDF) */}
               {hero.secondaryButton?.text && (
                 <Button
                   as="a"
@@ -102,7 +97,6 @@ const HeroSection = () => {
             </div>
           </Col>
 
-          {/* ✅ Right Side Hero Image */}
           <Col lg={6} className="d-none d-lg-block text-end">
             <img
               src={heroImage}

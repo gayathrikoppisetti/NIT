@@ -22,6 +22,28 @@ const Header = () => {
 
   if (!brand) return null;
 
+  const renderIcons = (size) =>
+    brand.icons
+      ?.sort((a, b) => a.order - b.order)
+      .map((icon) => (
+        <a
+          key={icon._id}
+          href={icon.link}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img
+            src={icon.imageUrl}
+            alt="Header Icon"
+            style={{
+              height: `${size}px`,
+              objectFit: "contain",
+              cursor: "pointer",
+            }}
+          />
+        </a>
+      ));
+
   return (
     <header className="bg-white shadow-sm sticky-top">
       <Container fluid className="px-4">
@@ -31,7 +53,6 @@ const Header = () => {
           expanded={expanded}
           onToggle={() => setExpanded(!expanded)}
         >
-          {/* Brand */}
           <BootstrapNavbar.Brand
             as={Link}
             to="/"
@@ -42,63 +63,17 @@ const Header = () => {
             <span className="text-primary">{brand.titleSecondary}</span>
           </BootstrapNavbar.Brand>
 
-          {/* Mobile Icons + Toggle */}
           <div className="d-flex d-lg-none align-items-center gap-2 ms-auto">
-            {brand.icons
-              ?.sort((a, b) => a.order - b.order)
-              .map((icon) => (
-                <a
-                  key={icon._id}
-                  href={icon.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <img
-                    src={icon.imageUrl}
-                    alt="Header Icon"
-                    style={{
-                      height: "32px",
-                      objectFit: "contain",
-                      cursor: "pointer",
-                    }}
-                  />
-                </a>
-              ))}
-            <BootstrapNavbar.Toggle
-              aria-controls="basic-navbar-nav"
-              className="border-0"
-            />
+            {renderIcons(32)}
+            <BootstrapNavbar.Toggle aria-controls="basic-navbar-nav" className="border-0" />
           </div>
 
-          {/* Navbar links */}
           <BootstrapNavbar.Collapse id="basic-navbar-nav">
-            <Navbar
-              onNavClick={() => setExpanded(false)} // ✅ close menu after any click
-            />
+            <Navbar onNavClick={() => setExpanded(false)} />
           </BootstrapNavbar.Collapse>
 
-          {/* Desktop icons */}
           <div className="ms-auto d-none d-lg-flex align-items-center gap-3">
-            {brand.icons
-              ?.sort((a, b) => a.order - b.order)
-              .map((icon) => (
-                <a
-                  key={icon._id}
-                  href={icon.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <img
-                    src={icon.imageUrl}
-                    alt="Header Icon"
-                    style={{
-                      height: "40px",
-                      objectFit: "contain",
-                      cursor: "pointer",
-                    }}
-                  />
-                </a>
-              ))}
+            {renderIcons(40)}
           </div>
         </BootstrapNavbar>
       </Container>

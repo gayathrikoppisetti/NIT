@@ -51,7 +51,6 @@ const HowToReach = () => {
       }}
     >
       <Container>
-        {/* Section Title */}
         <div className="text-center mb-5">
           <h2 className="fw-bold" style={{ fontSize: "2rem" }}>
             How to Reach <span style={{ color: "#2563eb" }}>NIT Silchar</span>
@@ -64,7 +63,6 @@ const HowToReach = () => {
           </p>
         </div>
 
-        {/* Travel Options */}
         <Row className="g-3 mb-5">
           {travelOptions.map((option, idx) => (
             <Col key={idx} md={6} lg={4}>
@@ -106,11 +104,7 @@ const HowToReach = () => {
                 >
                   {option.icon}
                 </div>
-
-                {/* Title */}
                 <h4 className="fw-bold mb-3">{option.title}</h4>
-
-                {/* Description */}
                 <p
                   className="text-muted"
                   style={{
@@ -126,7 +120,6 @@ const HowToReach = () => {
           ))}
         </Row>
 
-        {/* Assam & Meghalaya Tourism Section */}
         <div className="text-center mb-4">
           <h2 className="fw-bold">
             Explore <span style={{ color: "#16a34a" }}>North East India</span>
@@ -141,7 +134,6 @@ const HowToReach = () => {
         </div>
 
         <Row className="gy-4 mt-4">
-          {/* Assam Tourism */}
           <Col md={6}>
             <div
               className="p-4 rounded shadow-sm"
@@ -166,7 +158,6 @@ const HowToReach = () => {
             </div>
           </Col>
 
-          {/* Meghalaya Tourism */}
           <Col md={6}>
             <div
               className="p-4 rounded shadow-sm"

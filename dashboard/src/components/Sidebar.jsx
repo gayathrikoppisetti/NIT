@@ -1,16 +1,44 @@
 import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
+import '../styles/Sidebar.module.css';
 import {
   FaBars,
-  FaSitemap,
-  FaCog,
   FaSignOutAlt,
-  FaFileAlt,
-  FaChartLine,
+  FaTachometerAlt,
+  FaListAlt,
+  FaQuestionCircle,
   FaBullhorn,
+  FaUsers,
+  FaClipboardList,
+  FaRegFileAlt,
   FaImages,
-  FaTools,
+  FaCogs,
+  FaFileSignature,
+  FaCalendarAlt,
+  FaEdit
 } from "react-icons/fa";
+
+const menuItems = [
+  // --- Dashboard ---
+  { to: "/dashboard", icon: <FaTachometerAlt />, label: "Dashboard" },
+
+  // --- Content Managers ---
+  { to: "/header-nav", icon: <FaEdit />, label: "Header, Navigation & Footer" },
+  { to: "/hero", icon: <FaImages />, label: "Hero Section" },
+  { to: "/about-content", icon: <FaRegFileAlt />, label: "About Page Content" },
+  { to: "/paper-content", icon: <FaFileSignature />, label: "Call for Papers" },
+  { to: "/speakers", icon: <FaUsers />, label: "Speakers Manager" },
+  { to: "/committee", icon: <FaUsers />, label: "Committee Manager" },
+  { to: "/extra", icon: <FaBullhorn />, label: "Extra Announcements" },
+
+  // --- Event Details ---
+  { to: "/dates", icon: <FaCalendarAlt />, label: "Important Dates" },
+  { to: "/faq-editor", icon: <FaQuestionCircle />, label: "FAQ Editor" },
+  { to: "/register", icon: <FaClipboardList />, label: "Registration Manager" },
+
+  // --- Settings ---
+  { to: "/settings", icon: <FaCogs />, label: "Settings" }
+];
 
 const Sidebar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -19,142 +47,30 @@ const Sidebar = () => {
 
   return (
     <>
-      <button
-        onClick={toggleSidebar}
-        className="hamburger-btn"
-        aria-label="Toggle sidebar"
-      >
+      <button onClick={toggleSidebar} className="hamburger-btn" aria-label="Toggle sidebar">
         <FaBars size={24} />
       </button>
 
-      {/* Sidebar */}
       <nav className={`sidebar ${isOpen ? "open" : ""}`}>
         <div className="sidebar-header">
           <a href="/" className="sidebar-brand" onClick={closeSidebar}>
-            <FaChartLine className="me-2" />
+            <FaTachometerAlt className="me-2" />
             Dashboard
           </a>
         </div>
+
         <div className="sidebar-menu">
-          <NavLink
-            to="/dashboard"
-            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
-            onClick={closeSidebar}
-          >
-            <FaChartLine />
-            <span>Dashboard</span>
-          </NavLink>
-
-          <NavLink
-            to="/header-nav"
-            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
-            onClick={closeSidebar}
-          >
-            <FaSitemap />
-            <span>Header & Navigation Manager</span>
-          </NavLink>
-
-          <NavLink
-            to="/footer"
-            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
-            onClick={closeSidebar}
-          >
-            <FaSitemap />
-            <span>footer Manager</span>
-          </NavLink>
-
-          <NavLink
-            to="/dates"
-            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
-            onClick={closeSidebar}
-          >
-            <FaFileAlt />
-            <span>Important Dates Manager</span>
-          </NavLink>
-
-          <NavLink
-            to="/faq-editor"
-            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
-            onClick={closeSidebar}
-          >
-            <FaFileAlt />
-            <span>FAQ Editor</span>
-          </NavLink>
-
-          
-
-          <NavLink
-            to="/hero"
-            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
-            onClick={closeSidebar}
-          >
-            <FaFileAlt />
-            <span>Hero Section Manager</span>
-          </NavLink>
-
-          <NavLink
-            to="/speakers"
-            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
-            onClick={closeSidebar}
-          >
-            <FaFileAlt />
-            <span>Speakers Manager</span>
-          </NavLink>
-
-          <NavLink
-            to="/extra"
-            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
-            onClick={closeSidebar}
-          >
-            <FaBullhorn />
-            <span>Extra Manager</span>
-          </NavLink>
-
-          <NavLink
-            to="/about-content"
-            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
-            onClick={closeSidebar}
-          >
-            <FaFileAlt />
-            <span>About Page Content Manager</span>
-          </NavLink>
-
-          <NavLink
-            to="/paper-content"
-            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
-            onClick={closeSidebar}
-          >
-            <FaFileAlt />
-            <span>CallForPaper Page Manager</span>
-          </NavLink>
-
-          <NavLink
-            to="/committee"
-            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
-            onClick={closeSidebar}
-          >
-            <FaTools />
-            <span>Committe Manager</span>
-          </NavLink>
-
-          <NavLink
-            to="/register"
-            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
-            onClick={closeSidebar}
-          >
-            <FaTools />
-            <span>Registration Manager</span>
-          </NavLink>
-
-
-          <NavLink
-            to="/settings"
-            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
-            onClick={closeSidebar}
-          >
-            <FaTools />
-            <span>Settings</span>
-          </NavLink>
+          {menuItems.map((item, idx) => (
+            <NavLink
+              key={idx}
+              to={item.to}
+              className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
+              onClick={closeSidebar}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </NavLink>
+          ))}
 
           <a href="/logout" className="sidebar-item" onClick={closeSidebar}>
             <FaSignOutAlt />
@@ -163,7 +79,6 @@ const Sidebar = () => {
         </div>
       </nav>
 
-      {/* Overlay */}
       {isOpen && <div className="overlay" onClick={toggleSidebar}></div>}
     </>
   );

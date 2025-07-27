@@ -1,16 +1,8 @@
 import React, { useState, useEffect } from "react";
+
 import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
+  ResponsiveContainer, PieChart, Pie, Cell
 } from "recharts";
 import { dashboardService } from "../services/dashboardService";
 
@@ -18,29 +10,20 @@ const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042"];
 
 const Dashboard = () => {
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
-  const [stats, setStats] = useState({
-    totalVisitors: 0,
-    totalRegistrations: 0,
-    activeUsers: 0,
-    pendingTasks: 0,
-  });
+  const [stats, setStats] = useState({});
   const [visitorData, setVisitorData] = useState([]);
   const [pieData, setPieData] = useState([]);
   const [recentActivities, setRecentActivities] = useState([]);
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = async (showFullLoader = false) => {
     try {
-      setLoading(true);
+      if (showFullLoader) setLoading(true);
+      else setRefreshing(true);
       setError(null);
 
-      const [
-        statsData,
-        visitorsData,
-        _registrationsData,
-        activitiesData,
-        registrationTypesData,
-      ] = await Promise.all([
+      const [statsRes, visitors, , activities, regTypes] = await Promise.all([
         dashboardService.getStats(),
         dashboardService.getVisitorData(),
         dashboardService.getRegistrationData(),
@@ -48,27 +31,36 @@ const Dashboard = () => {
         dashboardService.getRegistrationTypes(),
       ]);
 
-      setStats(statsData || {});
-      setVisitorData(visitorsData || []);
-      setRecentActivities(activitiesData || []);
-      setPieData(registrationTypesData || []);
+      setStats(statsRes || {});
+      setVisitorData(visitors || []);
+      setPieData(regTypes || []);
+      setRecentActivities(activities || []);
     } catch (err) {
       setError("❌ Failed to fetch dashboard data. Please try again.");
-      console.error("Dashboard fetch error:", err);
+      console.error(err);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
 
   useEffect(() => {
-    fetchDashboardData();
-    const intervalId = setInterval(fetchDashboardData, 30000);
-    return () => clearInterval(intervalId);
+    fetchDashboardData(true);
+    const interval = setInterval(() => {
+      if (!document.hidden) fetchDashboardData();
+    }, 30000);
+    return () => clearInterval(interval);
   }, []);
+
+  const STAT_CONFIG = [
+    { key: "totalVisitors", title: "Total Visitors", icon: "bi-people", color: "bg-primary" },
+    { key: "totalRegistrations", title: "Total Registrations", icon: "bi-calendar-event", color: "bg-success" },
+    { key: "activeUsers", title: "Active Users", icon: "bi-graph-up-arrow", color: "bg-warning" },
+  ];
 
   const StatCard = ({ title, value, iconClass, colorClass }) => (
     <div className="col-12 col-md-6 col-lg-3 mb-3">
-      <div className={`card shadow-sm border-0`}>
+      <div className="card shadow-sm border-0">
         <div className="card-body d-flex justify-content-between align-items-center">
           <div>
             <p className="text-muted mb-1">{title}</p>
@@ -82,7 +74,7 @@ const Dashboard = () => {
     </div>
   );
 
-  if (loading && !stats.totalVisitors) {
+  if (loading) {
     return (
       <div className="d-flex justify-content-center align-items-center vh-100">
         <div className="spinner-border text-primary" />
@@ -97,179 +89,67 @@ const Dashboard = () => {
         <h2 className="fw-bold">Dashboard</h2>
         <button
           className="btn btn-primary"
-          onClick={fetchDashboardData}
-          disabled={loading}
+          onClick={() => fetchDashboardData()}
+          disabled={refreshing}
         >
-          {loading ? "Refreshing..." : "Refresh"}
+          {refreshing ? "Refreshing..." : "Refresh"}
         </button>
       </div>
 
-      {/* Error Alert */}
-      {error && (
-        <div className="alert alert-danger" role="alert">
-          {error}
-        </div>
-      )}
+      {/* Error */}
+      {error && <div className="alert alert-danger">{error}</div>}
 
-      {/* Stats Cards */}
+      {/* Stats */}
       <div className="row">
-        <StatCard
-          title="Total Visitors"
-          value={stats.totalVisitors}
-          iconClass="bi-people"
-          colorClass="bg-primary"
-        />
-        <StatCard
-          title="Total Registrations"
-          value={stats.totalRegistrations}
-          iconClass="bi-calendar-event"
-          colorClass="bg-success"
-        />
-        <StatCard
-          title="Active Users"
-          value={stats.activeUsers}
-          iconClass="bi-graph-up-arrow"
-          colorClass="bg-warning"
-        />
-        <StatCard
-          title="Pending Tasks"
-          value={stats.pendingTasks}
-          iconClass="bi-bell"
-          colorClass="bg-danger"
-        />
+        {STAT_CONFIG.map((stat) => (
+          <StatCard
+            key={stat.key}
+            title={stat.title}
+            value={stats[stat.key]}
+            iconClass={stat.icon}
+            colorClass={stat.color}
+          />
+        ))}
       </div>
 
-      {/* Charts */}
       <div className="row my-4">
-        {/* Weekly Visitors */}
-        <div className="col-md-8 mb-4">
-          <div className="card shadow-sm border-0">
-            <div className="card-body">
-              <h5>Weekly Visitors</h5>
-              {visitorData?.length > 0 ? (
-                <div style={{ width: "100%", height: 300 }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={visitorData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="name" />
-                      <YAxis />
-                      <Tooltip />
-                      <Legend />
-                      <Bar dataKey="visitors" fill="#007bff" />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              ) : (
-                <p className="text-muted text-center my-5">
-                  No visitor data available
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
 
-        {/* Registration Types */}
-        <div className="col-md-4 mb-4">
-          <div className="card shadow-sm border-0">
-            <div className="card-body">
-              <h5>Registration Types</h5>
-              {pieData?.length > 0 ? (
-                <div style={{ width: "100%", height: 300 }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={pieData}
-                        cx="50%"
-                        cy="50%"
-                        labelLine={false}
-                        outerRadius={80}
-                        dataKey="value"
-                        label={({ name, percent }) =>
-                          `${name} ${(percent * 100).toFixed(0)}%`
-                        }
-                      >
-                        {pieData.map((entry, index) => (
-                          <Cell
-                            key={`cell-${index}`}
-                            fill={COLORS[index % COLORS.length]}
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
-              ) : (
-                <p className="text-muted text-center my-5">
-                  No registration data available
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
+       
       </div>
 
-      {/* Recent Activities & Quick Actions */}
       <div className="row">
         {/* Recent Activities */}
         <div className="col-md-8 mb-4">
           <div className="card shadow-sm border-0">
             <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center mb-2">
+              <div className="d-flex justify-content-between mb-2">
                 <h5>Recent Activities</h5>
                 <button
                   className="btn btn-sm btn-outline-secondary"
-                  onClick={fetchDashboardData}
-                  disabled={loading}
+                  onClick={() => fetchDashboardData()}
+                  disabled={refreshing}
                 >
                   Refresh
                 </button>
               </div>
-              {recentActivities?.length > 0 ? (
+              {recentActivities.length > 0 ? (
                 <ul className="list-group list-group-flush">
-                  {recentActivities.map((activity) => (
-                    <li
-                      className="list-group-item d-flex justify-content-between"
-                      key={activity.id}
-                    >
-                      <span>
-                        <i className="bi bi-bell text-primary me-2"></i>
-                        {activity.action}
-                      </span>
-                      <small className="text-muted">
-                        {activity.user} • {activity.time}
-                      </small>
+                  {recentActivities.map((a) => (
+                    <li key={a.id} className="list-group-item d-flex justify-content-between">
+                      <span><i className="bi bi-bell text-primary me-2"></i>{a.action}</span>
+                      <small className="text-muted">{a.user} • {a.time}</small>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-muted text-center py-3">
-                  No recent activities yet
-                </p>
+                <p className="text-muted text-center py-3">No recent activities</p>
               )}
             </div>
           </div>
         </div>
 
-        {/* Quick Actions */}
-        <div className="col-md-4 mb-4">
-          <div className="card shadow-sm border-0">
-            <div className="card-body">
-              <h5>Quick Actions</h5>
-              <div className="d-grid gap-2">
-                <button className="btn btn-primary">
-                  <i className="bi bi-plus-lg me-2"></i> Add New Event
-                </button>
-                <button className="btn btn-outline-secondary">
-                  <i className="bi bi-pencil-square me-2"></i> Edit Schedule
-                </button>
-                <button className="btn btn-outline-secondary">
-                  <i className="bi bi-file-earmark-text me-2"></i> View Reports
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        
+      
       </div>
     </div>
   );

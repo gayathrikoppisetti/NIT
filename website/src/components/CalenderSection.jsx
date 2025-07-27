@@ -5,58 +5,39 @@ import { FaArrowRight } from "react-icons/fa6";
 import { Link } from "react-router-dom";
 import axios from "axios";
 
-// ✅ Helper: Check if the event (single or range) is past
 const isPastEvent = (date, dateRange) => {
   const now = new Date();
-  if (dateRange && dateRange.length > 0) {
-    const lastDate = new Date(dateRange[dateRange.length - 1]);
-    return lastDate < now;
-  }
+  if (dateRange?.length) return new Date(dateRange[dateRange.length - 1]) < now;
   return new Date(date) < now;
 };
 
-// ✅ Helper: Format date range nicely
 const formatRange = (range) => {
   if (!range || range.length !== 2) return "";
-  const start = new Date(range[0]);
-  const end = new Date(range[1]);
-  const options = { month: "long", day: "numeric" };
-  const year = end.getFullYear();
-  return `${start.toLocaleDateString("en-US", options)} - ${end.toLocaleDateString(
-    "en-US",
-    options
-  )}, ${year}`;
+  const [start, end] = [new Date(range[0]), new Date(range[1])];
+  const opts = { month: "long", day: "numeric" };
+  return `${start.toLocaleDateString("en-US", opts)} - ${end.toLocaleDateString("en-US", opts)}, ${end.getFullYear()}`;
 };
 
-// ✅ Helper: Get a comparable date (either single date or first date of range)
-const getComparableDate = (item) => {
-  if (item.dateRange && item.dateRange.length > 0) {
-    return new Date(item.dateRange[0]); // sort by start of range
-  }
-  return new Date(item.date);
-};
+const getComparableDate = (item) =>
+  item.dateRange?.length ? new Date(item.dateRange[0]) : new Date(item.date);
 
 const CalendarSection = () => {
   const [dates, setDates] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchImportantDates = async () => {
+    (async () => {
       try {
         const res = await axios.get("/api/important-dates");
-        const sortedDates = (res.data || []).sort(
-          (a, b) => getComparableDate(a) - getComparableDate(b)
-        );
-        setDates(sortedDates);
+        const sorted = (res.data || []).sort((a, b) => getComparableDate(a) - getComparableDate(b));
+        setDates(sorted);
       } catch (err) {
-        console.error("❌ Failed to fetch important dates", err);
+        console.error("Failed to fetch important dates", err);
       }
       setLoading(false);
-    };
-    fetchImportantDates();
+    })();
   }, []);
 
-  // ✅ Get last date for left section (latest future event)
   const lastDate =
     dates.length > 0
       ? dates[dates.length - 1].dateRange?.length
@@ -68,13 +49,9 @@ const CalendarSection = () => {
     <section className="calendar-section py-5" style={{ background: "#f8f9fa" }}>
       <Container>
         <Row className="align-items-center">
-          {/* LEFT SECTION */}
           <Col lg={5} className="mb-4 mb-lg-0">
             <h2 className="fw-bold">Mark Your Calendar</h2>
-            <p className="text-muted">
-              Don’t miss the key deadlines for the upcoming conference.
-            </p>
-
+            <p className="text-muted">Don’t miss the key deadlines for the upcoming conference.</p>
             <div className="d-flex align-items-center mb-3">
               <FaCalendarCheck size={32} className="me-3 text-primary" />
               <div>
@@ -82,7 +59,6 @@ const CalendarSection = () => {
                 <p className="mb-0">{lastDate}</p>
               </div>
             </div>
-
             <Button as={Link} to="/callforpaper" variant="outline-primary">
               View Full Details <FaArrowRight className="ms-2" />
             </Button>
@@ -100,7 +76,6 @@ const CalendarSection = () => {
               >
                 Conference Dates Overview
               </div>
-
               <div className="p-3">
                 {loading ? (
                   <div className="text-center">
@@ -108,9 +83,7 @@ const CalendarSection = () => {
                     <p className="mt-2">Loading dates...</p>
                   </div>
                 ) : dates.length === 0 ? (
-                  <p className="text-center text-muted">
-                    No important dates available.
-                  </p>
+                  <p className="text-center text-muted">No important dates available.</p>
                 ) : (
                   <Table striped hover responsive className="mb-0 align-middle">
                     <thead className="table-light">
@@ -122,17 +95,11 @@ const CalendarSection = () => {
                     <tbody>
                       {dates.map((item, idx) => {
                         const past = isPastEvent(item.date, item.dateRange);
-                        const displayDate = item.dateRange?.length
-                          ? formatRange(item.dateRange)
-                          : item.date;
+                        const displayDate = item.dateRange?.length ? formatRange(item.dateRange) : item.date;
                         return (
                           <tr key={idx} className={past ? "text-muted" : ""}>
-                            <td style={{ fontWeight: past ? "normal" : "500" }}>
-                              {item.title}
-                            </td>
-                            <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-                              {displayDate}
-                            </td>
+                            <td style={{ fontWeight: past ? "normal" : "500" }}>{item.title}</td>
+                            <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{displayDate}</td>
                           </tr>
                         );
                       })}

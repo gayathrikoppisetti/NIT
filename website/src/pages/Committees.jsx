@@ -1,20 +1,19 @@
-import React, { useEffect, useState } from 'react';
-import { Container, Row, Col, Card, Button, Spinner } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
-import api from '../services/api';
+import React, { useEffect, useState } from "react";
+import { Container, Row, Col, Card, Spinner } from "react-bootstrap";
+import api from "../services/api";
 
 const Committees = () => {
   const [committees, setCommittees] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const fetchCommittees = async () => {
     try {
-      const res = await api.get('/committee'); // GET /api/committee
+      const res = await api.get("/committee");
       setCommittees(res.data);
     } catch (err) {
       console.error(err);
-      setError('Failed to load organizing committee');
+      setError("Failed to load organizing committee");
     } finally {
       setLoading(false);
     }
@@ -30,9 +29,13 @@ const Committees = () => {
         <Container>
           <Row className="justify-content-center text-center">
             <Col lg={8}>
-              <h1 className="display-4 fw-bold mb-4">Committee Members SIPCOV 2025</h1>
+              <h1 className="display-4 fw-bold mb-4">
+                Committee Members SIPCOV 2025
+              </h1>
               <p className="lead">
-                Providing strategic guidance and expertise to ensure the success of the conference.</p>
+                Providing strategic guidance and expertise to ensure the success
+                of the conference.
+              </p>
             </Col>
           </Row>
         </Container>
@@ -56,7 +59,9 @@ const Committees = () => {
           ) : committees.length === 0 ? (
             <Row className="justify-content-center text-center">
               <Col lg={8}>
-                <p className="text-center text-muted">No committee data available</p>
+                <p className="text-center text-muted">
+                  No committee data available
+                </p>
               </Col>
             </Row>
           ) : (
@@ -66,7 +71,9 @@ const Committees = () => {
                   <Col lg={8}>
                     <h2 className="fw-bold">{section.sectionTitle}</h2>
                     {section.sectionDescription && (
-                      <p className="lead text-muted">{section.sectionDescription}</p>
+                      <p className="lead text-muted">
+                        {section.sectionDescription}
+                      </p>
                     )}
                   </Col>
                 </Row>
@@ -78,11 +85,15 @@ const Committees = () => {
                         <h5 className="fw-bold text-center mb-4">
                           {section.cardTitle}
                         </h5>
-
                         {section.roles.map((role, rIndex) => (
                           <div key={rIndex} className="mb-3">
                             <h6 className="fw-bold">{role.memberRole}:</h6>
-                            <ul style={{ listStyleType: 'disc', paddingLeft: '20px' }}>
+                            <ul
+                              style={{
+                                listStyleType: "disc",
+                                paddingLeft: "20px",
+                              }}
+                            >
                               {role.bullets.map((member, mIndex) => (
                                 <li key={mIndex}>{member}</li>
                               ))}
@@ -93,6 +104,7 @@ const Committees = () => {
                     </Card>
                   </Col>
                 </Row>
+
                 {idx < committees.length - 1 && <hr className="my-5" />}
               </div>
             ))

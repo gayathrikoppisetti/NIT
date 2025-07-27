@@ -8,7 +8,6 @@ import AboutDisplay from "../components/AboutDisplay";
 const About = () => {
   return (
     <div>
-      {/* Hero Section */}
       <section className="hero-section">
         <Container>
           <Row className="justify-content-center text-center">

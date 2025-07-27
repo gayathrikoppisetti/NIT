@@ -10,7 +10,6 @@ import ImportantDates from '../components/ImportantDates';
 const CallForPaper = () => {
   return (
     <div>
-      {/* Hero Section */}
       <section className="hero-section">
         <Container>
           <Row className="justify-content-center text-center">

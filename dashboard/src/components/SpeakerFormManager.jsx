@@ -10,17 +10,19 @@ const SpeakerForm = ({ fetchSpeakers }) => {
     blogVisible: true,
     order: "",
     image: null,
+    imagePreview: null,
   });
 
+  const [uploading, setUploading] = useState(false);
+
   const handleUpload = async () => {
-    // ✅ Basic validation
     if (!form.name || !form.title || !form.bio) {
-      alert("❌ Name, Title & Bio are required");
+      alert("Name, Title and Bio are required.");
       return;
     }
 
     const formData = new FormData();
-    if (form.image) formData.append("image", form.image); // optional image
+    if (form.image) formData.append("image", form.image);
     formData.append("name", form.name);
     formData.append("title", form.title);
     formData.append("bio", form.bio);
@@ -29,15 +31,13 @@ const SpeakerForm = ({ fetchSpeakers }) => {
     if (form.order) formData.append("order", form.order);
 
     try {
-      // ✅ Create speaker
+      setUploading(true);
       await api.post("/speakers", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      // ✅ Refresh list in parent
       fetchSpeakers();
 
-      // ✅ Reset form fields
       setForm({
         name: "",
         title: "",
@@ -46,73 +46,71 @@ const SpeakerForm = ({ fetchSpeakers }) => {
         blogVisible: true,
         order: "",
         image: null,
+        imagePreview: null,
       });
 
-      // ✅ Clear file input manually (fix for Vite)
-      const imgInput = document.querySelector("#speakerImage");
-      if (imgInput) imgInput.value = "";
-
-      alert("✅ Speaker added successfully!");
+      document.querySelector("#speakerImage").value = "";
+      alert("Speaker added successfully.");
     } catch (err) {
-      alert(err.response?.data?.error || "❌ Upload failed");
+      alert(err.response?.data?.error || "Upload failed.");
+    } finally {
+      setUploading(false);
     }
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setForm({
+      ...form,
+      image: file,
+      imagePreview: URL.createObjectURL(file),
+    });
   };
 
   return (
     <div className="card shadow-sm mb-4">
       <div className="card-body">
-        <h5 className="card-title">➕ Add New Speaker</h5>
+        <h5 className="card-title mb-3">Add New Speaker</h5>
 
-        {/* Name */}
-        <div className="mb-2">
-          <label className="form-label">Name</label>
-          <input
-            type="text"
-            className="form-control"
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            placeholder="Speaker Name"
-          />
-        </div>
+        <label className="form-label">Name</label>
+        <input
+          type="text"
+          className="form-control mb-2"
+          placeholder="Speaker Name"
+          value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+        />
 
-        {/* Title */}
-        <div className="mb-2">
-          <label className="form-label">Title</label>
-          <input
-            type="text"
-            className="form-control"
-            value={form.title}
-            onChange={(e) => setForm({ ...form, title: e.target.value })}
-            placeholder="Speaker Title/Position"
-          />
-        </div>
+        <label className="form-label">Title or Position</label>
+        <input
+          type="text"
+          className="form-control mb-2"
+          placeholder="Speaker Title or Position"
+          value={form.title}
+          onChange={(e) => setForm({ ...form, title: e.target.value })}
+        />
 
-        {/* Bio */}
-        <div className="mb-2">
-          <label className="form-label">Bio</label>
-          <textarea
-            className="form-control"
-            rows="3"
-            value={form.bio}
-            onChange={(e) => setForm({ ...form, bio: e.target.value })}
-            placeholder="Short speaker bio..."
-          />
-        </div>
+        <label className="form-label">Bio</label>
+        <textarea
+          className="form-control mb-2"
+          rows="3"
+          placeholder="Short speaker bio..."
+          value={form.bio}
+          onChange={(e) => setForm({ ...form, bio: e.target.value })}
+        />
 
-        {/* Blog */}
-        <div className="mb-2">
-          <label className="form-label">Blog Link (Optional)</label>
-          <input
-            type="text"
-            className="form-control"
-            value={form.blog}
-            onChange={(e) => setForm({ ...form, blog: e.target.value })}
-            placeholder="https://speaker-blog-link.com"
-          />
-        </div>
+        <label className="form-label">Blog Link (Optional)</label>
+        <input
+          type="text"
+          className="form-control mb-2"
+          placeholder="https://speaker-blog-link.com"
+          value={form.blog}
+          onChange={(e) => setForm({ ...form, blog: e.target.value })}
+        />
 
-        {/* Blog Visibility */}
-        <div className="form-check mb-2">
+        <div className="form-check mb-3">
           <input
             className="form-check-input"
             type="checkbox"
@@ -127,36 +125,49 @@ const SpeakerForm = ({ fetchSpeakers }) => {
           </label>
         </div>
 
-        {/* Order */}
-        <div className="mb-2">
-          <label className="form-label">Order (Optional)</label>
-          <input
-            type="number"
-            className="form-control"
-            placeholder="Auto if empty"
-            value={form.order}
-            onChange={(e) => setForm({ ...form, order: e.target.value })}
-          />
-          <small className="text-muted">
-            Lower numbers appear first. Leave blank to auto-assign next order.
-          </small>
-        </div>
+        <label className="form-label">Order (Optional)</label>
+        <input
+          type="number"
+          className="form-control mb-2"
+          placeholder="Auto if empty"
+          value={form.order}
+          onChange={(e) => setForm({ ...form, order: e.target.value })}
+        />
+        <small className="text-muted d-block mb-2">
+          Lower numbers appear first. Leave blank to auto-assign the next order.
+        </small>
 
-        {/* Speaker Image */}
-        <div className="mb-2">
-          <label className="form-label">Speaker Image (Optional)</label>
-          <input
-            id="speakerImage"
-            type="file"
-            accept="image/*"
-            className="form-control"
-            onChange={(e) => setForm({ ...form, image: e.target.files[0] })}
-          />
-        </div>
+        <label className="form-label">Speaker Image (Optional)</label>
+        <input
+          id="speakerImage"
+          type="file"
+          accept="image/*"
+          className="form-control"
+          onChange={handleImageChange}
+        />
 
-        {/* Submit */}
-        <button className="btn btn-primary mt-2" onClick={handleUpload}>
-          ➕ Add Speaker
+        {form.imagePreview && (
+          <div className="mt-2 text-center">
+            <img
+              src={form.imagePreview}
+              alt="Preview"
+              style={{
+                width: "150px",
+                height: "150px",
+                objectFit: "cover",
+                borderRadius: "8px",
+                border: "1px solid #ddd",
+              }}
+            />
+          </div>
+        )}
+
+        <button
+          className="btn btn-primary mt-3 w-100"
+          onClick={handleUpload}
+          disabled={uploading}
+        >
+          {uploading ? "Uploading..." : "Add Speaker"}
         </button>
       </div>
     </div>

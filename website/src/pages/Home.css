@@ -2,6 +2,7 @@
   overflow-x: hidden;
 }
 
+/* Section Titles */
 .section-title {
   font-weight: 700;
   margin-bottom: 1rem;
@@ -14,9 +15,11 @@
   max-width: 700px;
   margin: 0 auto;
 }
+
+/* Hero Section */
 .hero-section {
   background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
-  color: white;
+  color: #fff;
   padding: 70px 0;
   min-height: 80vh;
   position: relative;
@@ -24,16 +27,15 @@
   display: flex;
   align-items: center;
 }
+
 .hero-section::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   background: rgba(10, 24, 40, 0.55);
   z-index: 1;
 }
+
 .hero-section > * {
   position: relative;
   z-index: 2;
@@ -60,12 +62,13 @@
   animation: fadeInUp 0.8s ease-out 0.4s both;
 }
 
-.hero-btn {
+.hero-btn,
+.hero-btn-outline {
   padding: 12px 30px;
   border-radius: 50px;
   font-weight: 600;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.12);
   transition: all 0.3s ease;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.12);
 }
 
 .hero-btn:hover {
@@ -74,11 +77,7 @@
 }
 
 .hero-btn-outline {
-  padding: 12px 30px;
-  border-radius: 50px;
-  font-weight: 600;
   border-width: 2px;
-  transition: all 0.3s ease;
 }
 
 .hero-btn-outline:hover {
@@ -86,11 +85,13 @@
   transform: translateY(-2px);
 }
 
+/* Speakers Section */
 .speakers-section {
   background: #f8f9fa;
-  padding: 40px 0 30px 0;
+  padding: 40px 0 30px;
   text-align: center;
 }
+
 /* Animations */
 @keyframes fadeInUp {
   from {
@@ -105,192 +106,24 @@
 
 @keyframes float {
   0% {
-    transform: translateY(0px);
+    transform: translateY(0);
   }
   50% {
     transform: translateY(-15px);
   }
   100% {
-    transform: translateY(0px);
+    transform: translateY(0);
   }
 }
 
-@media (max-width: 991.98px) {
-  .hero-title {
-    font-size: 2.5rem;
-  }
-
-  .calendar-day {
-    flex: 0 0 100%;
-    border-right: none;
-    border-bottom: 1px solid #e9ecef;
-  }
-  .hero-section {
-    min-height: 60vh;
-    padding: 40px 0;
-    margin-bottom: 0 !important;
-    padding-bottom: 20px !important;
-  }
-  .hero-content {
-    text-align: center;
-    margin-bottom: 24px;
-  }
-  .hero-image {
-    max-width: 90vw;
-    margin: 0 auto 20px auto;
-    display: block;
-  }
-  .carousel-section {
-    min-height: 260px;
-    height: auto;
-    padding: 20px 0;
-  }
-  .carousel-img-fixed {
-    height: 200px;
-  }
-  .sponsors-logos {
-    gap: 16px;
-    flex-wrap: wrap;
-    padding: 8px 0;
-  }
-  .sponsor-logo {
-    height: 40px;
-  }
-  .speakers-list {
-    gap: 16px;
-  }
-  .speaker-card {
-    width: 140px;
-    padding: 14px 6px 10px 6px;
-  }
-  .speaker-photo {
-    width: 56px;
-    height: 56px;
-  }
-  .cta-section {
-    padding: 32px 0;
-  }
-  .cta-title {
-    font-size: 1.3rem;
-  }
-}
-
-@media (max-width: 767.98px) {
-  .hero-section {
-    padding: 60px 0;
-  }
-
-  .hero-title {
-    font-size: 2rem;
-  }
-
-  .ad-carousel-container {
-    margin-top: -40px;
-  }
-
-  .stat-item {
-    padding: 10px;
-  }
-
-  .stat-number {
-    font-size: 2.5rem;
-  }
-
-  .cta-title {
-    font-size: 1.5rem;
-  }
-  .cta-content {
-    padding: 0 8px;
-  }
-  .hero-buttons {
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-  }
-  .hero-buttons .hero-btn,
-  .hero-buttons .hero-btn-outline {
-    padding: 8px 20px;
-    font-size: 0.9rem;
-  }
-}
-
-@media (max-width: 575.98px) {
-  .hero-section {
-    min-height: 50vh;
-    padding: 24px 0;
-  }
-  .hero-title {
-    font-size: 1.2rem;
-  }
-  .hero-image {
-    max-width: 98vw;
-    margin: 0 auto 12px auto;
-    border-radius: 10px;
-  }
-  .carousel-section {
-    min-height: 160px;
-    padding: 10px 0;
-  }
-  .carousel-img-fixed {
-    height: 120px;
-    border-radius: 8px;
-  }
-  .sponsors-section,
-  .speakers-section {
-    padding: 18px 0 10px 0;
-  }
-  .sponsors-logos {
-    gap: 8px;
-    flex-wrap: wrap;
-    padding: 4px 0;
-  }
-  .sponsor-logo {
-    height: 28px;
-  }
-  .speakers-list {
-    gap: 8px;
-  }
-  .speaker-card {
-    width: 90px;
-    padding: 8px 2px 6px 2px;
-  }
-  .speaker-photo {
-    width: 32px;
-    height: 32px;
-  }
-}
-
-@media (max-width: 991.98px) {
-  .carousel-section,
-  .ad-carousel-section {
-    min-height: 320px;
-  }
-  .ad-image-wrapper {
-    height: 200px;
-    max-height: 220px;
-  }
-}
-
-@media (max-width: 575.98px) {
-  .carousel-section,
-  .ad-carousel-section {
-    min-height: 160px;
-  }
-  .ad-image-wrapper {
-    height: 100px;
-    max-height: 120px;
-  }
-}
-
+/* HERO IMAGE */
 .hero-image {
   max-width: 520px;
   width: 100%;
   max-height: 500px;
   border-radius: 18px;
   box-shadow: 0 8px 32px rgba(26, 34, 56, 0.18);
-  margin-top: 20px;
-  margin-bottom: 20px;
+  margin: 20px 0;
   background: #fff;
   transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s;
   opacity: 0;
@@ -300,6 +133,7 @@
   margin-left: auto;
   margin-right: 0;
 }
+
 .hero-image-animate:hover {
   transform: scale(1.04) translateY(-4px);
   box-shadow: 0 16px 40px rgba(13, 110, 253, 0.18);
@@ -320,10 +154,183 @@
   }
 }
 
+/* RESPONSIVE BREAKPOINTS */
+
+/* Large tablets and below */
 @media (max-width: 991.98px) {
+  .hero-title {
+    font-size: 2.5rem;
+  }
+
+  .hero-section {
+    min-height: 60vh;
+    padding: 40px 0 20px;
+  }
+
+  .hero-content {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .hero-image {
+    max-width: 90vw;
+    margin: 0 auto 20px;
+  }
+
+  /* Calendar + Carousel resizing */
+  .calendar-day {
+    flex: 0 0 100%;
+    border-right: none;
+    border-bottom: 1px solid #e9ecef;
+  }
+
+  .carousel-section {
+    min-height: 260px;
+    padding: 20px 0;
+  }
+
+  .carousel-img-fixed {
+    height: 200px;
+  }
+
+  .sponsors-logos {
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 8px 0;
+  }
+
+  .sponsor-logo {
+    height: 40px;
+  }
+
+  .speakers-list {
+    gap: 16px;
+  }
+
+  .speaker-card {
+    width: 140px;
+    padding: 14px 6px 10px;
+  }
+
+  .speaker-photo {
+    width: 56px;
+    height: 56px;
+  }
+
+  .cta-section {
+    padding: 32px 0;
+  }
+
+  .cta-title {
+    font-size: 1.3rem;
+  }
+
   .hero-image {
     max-width: 100%;
     margin-left: auto;
     margin-right: auto;
+  }
+}
+
+/* Medium devices */
+@media (max-width: 767.98px) {
+  .hero-section {
+    padding: 60px 0;
+  }
+
+  .hero-title {
+    font-size: 2rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1.1rem;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .hero-buttons .hero-btn,
+  .hero-buttons .hero-btn-outline {
+    padding: 8px 20px;
+    font-size: 0.9rem;
+  }
+
+  .stat-item {
+    padding: 10px;
+  }
+
+  .stat-number {
+    font-size: 2.5rem;
+  }
+}
+
+/* Small devices */
+@media (max-width: 575.98px) {
+  .hero-section {
+    min-height: 50vh;
+    padding: 24px 0;
+  }
+
+  .hero-title {
+    font-size: 1.6rem;
+  }
+
+  .hero-image {
+    max-width: 98vw;
+    margin: 0 auto 12px;
+    border-radius: 10px;
+  }
+
+  .carousel-section {
+    min-height: 160px;
+    padding: 10px 0;
+  }
+
+  .carousel-img-fixed {
+    height: 120px;
+    border-radius: 8px;
+  }
+
+  .sponsors-section,
+  .speakers-section {
+    padding: 18px 0 10px;
+  }
+
+  .sponsors-logos {
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 4px 0;
+  }
+
+  .sponsor-logo {
+    height: 28px;
+  }
+
+  .speakers-list {
+    gap: 8px;
+  }
+
+  .speaker-card {
+    width: 90px;
+    padding: 8px 2px 6px;
+  }
+
+  .speaker-photo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .carousel-section,
+  .ad-carousel-section {
+    min-height: 160px;
+  }
+
+  .ad-image-wrapper {
+    height: 100px;
+    max-height: 120px;
   }
 }

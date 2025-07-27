@@ -50,17 +50,12 @@ const SpeakersList = () => {
         >
           <Card.Body>
             <Row className="align-items-center g-4">
-              {/* LEFT - Circular Speaker Image */}
-              <Col
-                xs={12}
-                md={4}
-                className="d-flex justify-content-center mb-3 mb-md-0"
-              >
+              <Col xs={12} md={4} className="d-flex justify-content-center mb-3 mb-md-0">
                 <div
                   style={{
                     width: "220px",
                     height: "220px",
-                    maxWidth: "90vw", // ✅ Makes it responsive on very small screens
+                    maxWidth: "90vw",
                   }}
                 >
                   <img
@@ -78,7 +73,6 @@ const SpeakersList = () => {
                 </div>
               </Col>
 
-              {/* RIGHT - Speaker Details */}
               <Col xs={12} md={8} className="text-center text-md-start">
                 <h3
                   className="fw-bold mb-1"

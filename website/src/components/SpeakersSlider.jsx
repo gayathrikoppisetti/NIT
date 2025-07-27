@@ -4,7 +4,6 @@ import { Spinner } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 
-// Slick styles
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import "./SpeakersSlider.css";
@@ -41,27 +40,26 @@ const SpeakersSlider = () => {
     autoplaySpeed: 2500,
     arrows: false,
     beforeChange: (_, next) => setCurrentSlide(next),
-
     responsive: [
       {
-        breakpoint: 1200, // Medium screens → 2 visible
+        breakpoint: 1200,
         settings: {
           slidesToShow: 3,
           centerPadding: "0px",
         },
       },
       {
-        breakpoint: 992, // Tablets → still 2 visible but less padding
+        breakpoint: 992,
         settings: {
           slidesToShow: 3,
           centerPadding: "0px",
         },
       },
       {
-        breakpoint: 768, // Mobile → only 1 slide, full width
+        breakpoint: 768,
         settings: {
           slidesToShow: 1,
-          centerMode: false, // full width
+          centerMode: false,
           centerPadding: "0px",
         },
       },
@@ -70,17 +68,14 @@ const SpeakersSlider = () => {
 
   const handleCardClick = (index) => {
     if (index === currentSlide) {
-      // ✅ If already center → navigate
       navigate("/speakers");
     } else {
-      // ✅ If side → bring it to center
       sliderRef.current.slickGoTo(index);
     }
   };
 
   return (
     <div className="container py-5">
-      {/* Heading */}
       <div className="text-center mb-5">
         <h2 className="fw-bold display-6">Featured Speakers</h2>
         <p className="text-muted">
@@ -88,14 +83,12 @@ const SpeakersSlider = () => {
         </p>
       </div>
 
-      {/* Loader */}
       {loading && (
         <div className="text-center my-4">
           <Spinner animation="border" variant="primary" />
         </div>
       )}
 
-      {/* No speakers fallback */}
       {!loading && speakers.length === 0 && (
         <p className="text-center text-muted">No speakers available</p>
       )}
@@ -109,7 +102,6 @@ const SpeakersSlider = () => {
               onClick={() => handleCardClick(index)}
             >
               <div className="speaker-center-card shadow">
-                {/* Speaker Image */}
                 <div className="speaker-center-img-wrapper">
                   <img
                     src={speaker.imageUrl}
@@ -117,8 +109,6 @@ const SpeakersSlider = () => {
                     className="speaker-center-img"
                   />
                 </div>
-
-                {/* Speaker Info */}
                 <h4 className="speaker-center-name">{speaker.name}</h4>
                 <p className="speaker-center-title">{speaker.title}</p>
               </div>

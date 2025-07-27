@@ -34,9 +34,9 @@ const SpeakerList = ({ speakers, fetchSpeakers, onDelete }) => {
         headers: { "Content-Type": "multipart/form-data" },
       });
       setEditId(null);
-      fetchSpeakers(); // refresh list
+      fetchSpeakers();
     } catch (err) {
-      alert(err.response?.data?.error || "Update failed");
+      alert(err.response?.data?.error || "Failed to update speaker.");
     }
   };
 
@@ -44,19 +44,10 @@ const SpeakerList = ({ speakers, fetchSpeakers, onDelete }) => {
     <div className="row gy-4">
       {speakers.map((sp) => (
         <div className="col-12 col-md-6" key={sp._id}>
-          <div
-            className="card shadow-sm h-100"
-            style={{
-              borderRadius: "12px",
-              overflow: "hidden",
-            }}
-          >
+          <div className="card shadow-sm h-100" style={{ borderRadius: "12px", overflow: "hidden" }}>
             <div className="row g-0 align-items-center">
-              {/* IMAGE COLUMN */}
-              <div
-                className="col-12 col-sm-4 d-flex justify-content-center p-3"
-                style={{ background: "#f8f9fa" }}
-              >
+              {/* Speaker Image */}
+              <div className="col-12 col-sm-4 d-flex justify-content-center p-3" style={{ background: "#f8f9fa" }}>
                 <img
                   src={sp.imageUrl}
                   alt={sp.name}
@@ -70,7 +61,7 @@ const SpeakerList = ({ speakers, fetchSpeakers, onDelete }) => {
                 />
               </div>
 
-              {/* TEXT COLUMN */}
+              {/* Speaker Details */}
               <div className="col-12 col-sm-8">
                 <div className="card-body">
                   {editId === sp._id ? (
@@ -78,31 +69,26 @@ const SpeakerList = ({ speakers, fetchSpeakers, onDelete }) => {
                       <input
                         className="form-control mb-2"
                         value={editForm.name}
-                        onChange={(e) =>
-                          setEditForm({ ...editForm, name: e.target.value })
-                        }
+                        onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                        placeholder="Speaker name"
                       />
                       <input
                         className="form-control mb-2"
                         value={editForm.title}
-                        onChange={(e) =>
-                          setEditForm({ ...editForm, title: e.target.value })
-                        }
+                        onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
+                        placeholder="Title or position"
                       />
                       <textarea
                         className="form-control mb-2"
                         value={editForm.bio}
-                        onChange={(e) =>
-                          setEditForm({ ...editForm, bio: e.target.value })
-                        }
+                        onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
+                        placeholder="Speaker bio"
                       />
                       <input
                         className="form-control mb-2"
                         value={editForm.blog}
-                        onChange={(e) =>
-                          setEditForm({ ...editForm, blog: e.target.value })
-                        }
-                        placeholder="Blog link"
+                        onChange={(e) => setEditForm({ ...editForm, blog: e.target.value })}
+                        placeholder="Blog link (optional)"
                       />
 
                       <div className="form-check mb-2">
@@ -110,19 +96,11 @@ const SpeakerList = ({ speakers, fetchSpeakers, onDelete }) => {
                           className="form-check-input"
                           type="checkbox"
                           checked={editForm.blogVisible}
-                          onChange={(e) =>
-                            setEditForm({
-                              ...editForm,
-                              blogVisible: e.target.checked,
-                            })
-                          }
+                          onChange={(e) => setEditForm({ ...editForm, blogVisible: e.target.checked })}
                           id={`blogVisible-${sp._id}`}
                         />
-                        <label
-                          className="form-check-label"
-                          htmlFor={`blogVisible-${sp._id}`}
-                        >
-                          Blog Visible
+                        <label className="form-check-label" htmlFor={`blogVisible-${sp._id}`}>
+                          Show Blog Link
                         </label>
                       </div>
 
@@ -130,10 +108,8 @@ const SpeakerList = ({ speakers, fetchSpeakers, onDelete }) => {
                         className="form-control mb-2"
                         type="number"
                         value={editForm.order}
-                        onChange={(e) =>
-                          setEditForm({ ...editForm, order: e.target.value })
-                        }
-                        placeholder="Order"
+                        onChange={(e) => setEditForm({ ...editForm, order: e.target.value })}
+                        placeholder="Display order"
                       />
 
                       <input
@@ -141,22 +117,16 @@ const SpeakerList = ({ speakers, fetchSpeakers, onDelete }) => {
                         className="form-control mb-2"
                         onChange={(e) => setNewImage(e.target.files[0])}
                       />
-                      <small className="text-muted">
-                        Leave empty to keep current image
+                      <small className="text-muted d-block mb-2">
+                        Leave blank to keep the current image.
                       </small>
 
                       <div className="d-flex justify-content-between mt-2">
-                        <button
-                          className="btn btn-success btn-sm"
-                          onClick={() => saveEdit(sp._id)}
-                        >
-                          ✅ Save
+                        <button className="btn btn-success btn-sm" onClick={() => saveEdit(sp._id)}>
+                          Save
                         </button>
-                        <button
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => setEditId(null)}
-                        >
-                          ❌ Cancel
+                        <button className="btn btn-secondary btn-sm" onClick={() => setEditId(null)}>
+                          Cancel
                         </button>
                       </div>
                     </>
@@ -164,7 +134,7 @@ const SpeakerList = ({ speakers, fetchSpeakers, onDelete }) => {
                     <>
                       <div className="d-flex justify-content-between">
                         <h5 className="card-title mb-1">{sp.name}</h5>
-                        <span className="badge bg-primary">#{sp.order}</span>
+                        {sp.order && <span className="badge bg-primary">#{sp.order}</span>}
                       </div>
                       <h6 className="text-muted">{sp.title}</h6>
                       <p className="small text-secondary mb-2">{sp.bio}</p>
@@ -175,28 +145,18 @@ const SpeakerList = ({ speakers, fetchSpeakers, onDelete }) => {
                           <a href={sp.blog} target="_blank" rel="noreferrer">
                             {sp.blog}
                           </a>{" "}
-                          <span
-                            className={
-                              sp.blogVisible ? "text-success" : "text-danger"
-                            }
-                          >
+                          <span className={sp.blogVisible ? "text-success" : "text-danger"}>
                             {sp.blogVisible ? "Visible" : "Hidden"}
                           </span>
                         </p>
                       )}
 
                       <div className="d-flex flex-wrap gap-2">
-                        <button
-                          className="btn btn-outline-primary btn-sm"
-                          onClick={() => startEdit(sp)}
-                        >
-                          ✏️ Edit
+                        <button className="btn btn-outline-primary btn-sm" onClick={() => startEdit(sp)}>
+                          Edit
                         </button>
-                        <button
-                          className="btn btn-outline-danger btn-sm"
-                          onClick={() => onDelete(sp._id)}
-                        >
-                          🗑 Delete
+                        <button className="btn btn-outline-danger btn-sm" onClick={() => onDelete(sp._id)}>
+                          Delete
                         </button>
                       </div>
                     </>
@@ -208,9 +168,7 @@ const SpeakerList = ({ speakers, fetchSpeakers, onDelete }) => {
         </div>
       ))}
 
-      {speakers.length === 0 && (
-        <div className="text-center text-muted">No speakers found.</div>
-      )}
+      {speakers.length === 0 && <div className="text-center text-muted">No speakers found.</div>}
     </div>
   );
 };

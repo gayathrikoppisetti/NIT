@@ -20,7 +20,6 @@ const Navbar = ({ onNavClick }) => {
       .catch((err) => console.error("Failed to fetch navbar:", err));
   }, []);
 
-  // ✅ Normalize all paths
   const normalizePath = (path) => {
     if (!path) return "/";
     return path.startsWith("/") ? path.toLowerCase() : `/${path.toLowerCase()}`;
@@ -41,18 +40,13 @@ const Navbar = ({ onNavClick }) => {
         Array.isArray(item.children) && item.children.length > 0 ? (
           <NavDropdown
             key={idx}
-            // ✅ Title is now a clickable Link
             title={
               <Link
                 to={normalizePath(item.url)}
                 className={`text-decoration-none fw-medium px-2 ${
-                  isDropdownActive(item)
-                    ? "text-primary fw-semibold"
-                    : "text-dark"
+                  isDropdownActive(item) ? "text-primary fw-semibold" : "text-dark"
                 }`}
-                onClick={() => {
-                  onNavClick(); // ✅ Close mobile menu after clicking parent
-                }}
+                onClick={() => onNavClick()}
               >
                 {item.title}
               </Link>
@@ -65,10 +59,8 @@ const Navbar = ({ onNavClick }) => {
                 key={cidx}
                 as={Link}
                 to={normalizePath(child.url)}
-                className={`py-2 ${
-                  isActive(child.url) ? "active fw-semibold" : ""
-                }`}
-                onClick={onNavClick} // ✅ Close on child click
+                className={`py-2 ${isActive(child.url) ? "active fw-semibold" : ""}`}
+                onClick={onNavClick}
               >
                 {child.title}
               </NavDropdown.Item>
@@ -82,7 +74,7 @@ const Navbar = ({ onNavClick }) => {
             className={`fw-medium px-3 ${
               isActive(item.url) ? "text-primary fw-semibold" : "text-dark"
             }`}
-            onClick={onNavClick} // ✅ Close on single item click
+            onClick={onNavClick}
           >
             {item.title}
           </Nav.Link>

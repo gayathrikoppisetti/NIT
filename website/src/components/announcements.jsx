@@ -1,137 +1,62 @@
-// src/components/Announcements.jsx
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Container } from "react-bootstrap";
+import api from "../services/api";
 
-const Announcements = ({ messages, bgColor = "#f8f9fa", textColor = "#495057" }) => {
-  if (!messages || messages.length === 0) return null;
+const Announcements = () => {
+  const [messages, setMessages] = useState([]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await api.get("/announcements");
+        setMessages(res.data.map((a) => a.message));
+      } catch (err) {
+        console.error("Failed to fetch announcements", err);
+      }
+    })();
+  }, []);
+
+  if (!messages.length) return null;
 
   return (
-    <>
-      <div
-        className="conference-ticker"
-        style={{
-          overflow: "hidden",
-          whiteSpace: "nowrap",
-          backgroundColor: bgColor,
-          borderBottom: "1px solid #e9ecef",
-          padding: "12px 0",
-          fontWeight: "500",
-          position: "relative",
-          boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
-        }}
-      >
-        {/* Conference Updates Label */}
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            bottom: 0,
-            background: "#007bff",
-            color: "white",
-            padding: "0 16px",
-            display: "flex",
-            alignItems: "center",
-            fontSize: "12px",
-            fontWeight: "600",
-            textTransform: "uppercase",
-            zIndex: 2,
-            letterSpacing: "0.5px",
-          }}
-        >
-          📢 Updates
+    <div className="conference-ticker position-relative overflow-hidden border-bottom shadow-sm bg-primary text-light">
+      <Container className="ps-3">
+        <div className="scroll-content d-inline-block">
+          {messages.map((msg, idx) => (
+            <span key={idx} className="me-5 fw-semibold">{msg}</span>
+          ))}
         </div>
+      </Container>
 
-        <Container style={{ paddingLeft: "120px" }}>
-          <div
-            className="scroll-content"
-            style={{
-              display: "inline-block",
-              animation: "scroll-left 30s linear infinite",
-            }}
-          >
-            {messages.map((msg, idx) => (
-              <span
-                key={idx}
-                style={{
-                  marginRight: "60px",
-                  color: textColor,
-                  fontSize: "14px",
-                  fontWeight: "500",
-                  position: "relative",
-                }}
-              >
-                <span style={{ 
-                  color: "#007bff", 
-                  marginRight: "8px",
-                  fontSize: "12px" 
-                }}>
-                  ●
-                </span>
-                {msg}
-              </span>
-            ))}
-          </div>
-        </Container>
+      <div className="ticker-fade" />
 
-        {/* Subtle fade on right edge */}
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            right: 0,
-            bottom: 0,
-            width: "30px",
-            background: `linear-gradient(to left, ${bgColor}, transparent)`,
-            pointerEvents: "none",
-            zIndex: 1,
-          }}
-        />
-      </div>
-
-      <style>
-        {`
-          @keyframes scroll-left {
-            0% {
-              transform: translateX(100%);
-            }
-            100% {
-              transform: translateX(-100%);
-            }
-          }
-
-          .conference-ticker:hover .scroll-content {
-            animation-play-state: paused;
-          }
-
-          .conference-ticker {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-          }
-
-          @media (max-width: 768px) {
-            .conference-ticker div[style*="paddingLeft"] {
-              padding-left: 100px !important;
-            }
-            
-            .conference-ticker div[style*="Updates"] {
-              padding: 0 12px !important;
-              font-size: 11px !important;
-            }
-            
-            .scroll-content span {
-              font-size: 13px !important;
-              margin-right: 50px !important;
-            }
-          }
-
-          @media (prefers-reduced-motion: reduce) {
-            .scroll-content {
-              animation: none !important;
-            }
-          }
-        `}
-      </style>
-    </>
+      <style>{`
+        .scroll-content {
+          animation: scroll-left 25s linear infinite;
+          white-space: nowrap;
+        }
+        .conference-ticker:hover .scroll-content {
+          animation-play-state: paused;
+        }
+        .ticker-fade {
+          position: absolute;
+          top: 0; right: 0; bottom: 0;
+          width: 50px;
+          background: linear-gradient(to left, rgba(13,110,253,1), transparent);
+          pointer-events: none;
+        }
+        @keyframes scroll-left {
+          0% { transform: translateX(100%); }
+          100% { transform: translateX(-100%); }
+        }
+        @media (max-width: 768px) {
+          .scroll-content span { margin-right: 2rem; font-size: 0.9rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .scroll-content { animation: none !important; }
+        }
+      `}</style>
+    </div>
   );
 };
 

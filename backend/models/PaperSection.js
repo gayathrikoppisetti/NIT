@@ -6,12 +6,12 @@ const linkSchema = new mongoose.Schema({
 });
 
 const paragraphSchema = new mongoose.Schema({
-  order: { type: Number, default: 0 },
+  order: { type: Number, default: 1 },
   text: { type: String, required: true },
   bullets: [{ type: String }],
   links: [linkSchema],
-  buttonText: { type: String }, // Changed from buttons array
-  buttonLink: { type: String }, // Changed from buttons array
+  buttonText: { type: String },
+  buttonLink: { type: String }, 
   imageUrl: { type: String },
   imagePublicId: { type: String }
 });
@@ -20,7 +20,7 @@ const paperSectionSchema = new mongoose.Schema(
   {
     title: { type: String, required: true },
     subtitle: { type: String },
-    order: { type: Number, default: 0 },
+    order: { type: Number, default: 1 },
     paragraphs: [paragraphSchema]
   },
   { timestamps: true }
