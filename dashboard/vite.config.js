@@ -7,7 +7,7 @@ export default defineConfig({
     host: true,
     port: 5173, // ✅ use default Vite port
     proxy: {
-      '/api': 'http://localhost:5000', // ✅ forward API calls to backend
+      '/api': 'http://localhost:5001', // ✅ forward API calls to backend
     },
   },
 })
